@@ -1,0 +1,8 @@
+Alexa website imagery
+
+- appliance-care.jpg — Joel Muniz, “A technician connecting a hose to an outdoor air conditioning unit for maintenance”: https://unsplash.com/photos/technician-servicing-outdoor-air-conditioning-unit-8RbiLgfqoqQ
+- beauty-care.jpg — Kimia Kazemi, “Beautician applying facial mask to woman's face”: https://unsplash.com/photos/beautician-applying-facial-mask-to-womans-face-2OVrIfOXDDY
+- handyman-color.jpg — Ewan Buck, “A person adjusting a pendant light in a room with slatted wooden walls”: https://unsplash.com/photos/person-adjusting-light-in-wooden-room-4HjF7TNV1us
+- home-care.jpg — Giorgio Trovato, “A woman in a green shirt and black gloves vacuuming a gray ottoman”: https://unsplash.com/photos/a-woman-in-a-green-shirt-and-black-gloves-vacuuming-a-gray-ottoman-5TXz228u4eo
+
+All four photos are free to use under the Unsplash License. Uploaded G&H images in Django Admin take precedence over these local fallback images.

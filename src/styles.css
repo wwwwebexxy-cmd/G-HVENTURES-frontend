@@ -140,6 +140,22 @@ img { display: block; max-width: 100%; }
 .brand-hero-image { width: 100%; max-height: 450px; border-radius: 5px; object-fit: cover; }
 .brand-hero-artwork { position: relative; min-height: 430px; overflow: hidden; border-radius: 7px; isolation: isolate; background: #edf2f7; }
 .brand-hero-artwork::before { position: absolute; z-index: -1; inset: 0; background: linear-gradient(145deg, rgba(255,255,255,.25), transparent 65%); content: ""; }
+.alexa-home-hero { padding-block: 28px 0; }
+.alexa-banner { display: grid; min-height: 418px; grid-template-columns: .96fr 1.04fr; overflow: hidden; border: 1px solid #e5e9ee; background: #fff; }
+.alexa-banner-copy { align-self: center; padding: clamp(28px, 4.4vw, 56px); }
+.alexa-banner-copy h1 { max-width: 540px; margin: 0; color: #1b3049; font-family: Manrope, sans-serif; font-size: clamp(37px, 4.3vw, 56px); font-weight: 800; letter-spacing: -.055em; line-height: 1.04; }
+.alexa-banner-copy .hero-lede { max-width: 475px; }
+.alexa-banner-visual { position: relative; min-height: 418px; overflow: hidden; background: #edf2f7; }
+.alexa-banner-image { display: block; width: 100%; height: 100%; min-height: 418px; object-fit: cover; }
+.alexa-banner-visual > .brand-hero-artwork { width: 100%; height: 100%; min-height: 418px; border-radius: 0; }
+.alexa-banner-caption { position: absolute; bottom: 16px; left: 16px; display: flex; align-items: center; gap: 9px; padding: 10px 12px; color: #374b62; background: rgba(255,255,255,.96); font-size: 9px; font-weight: 700; }
+.alexa-banner-caption i { width: 4px; height: 4px; border-radius: 50%; background: var(--brand-accent); }
+.alexa-banner-controls { position: absolute; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 9px; padding: 5px; background: rgba(255,255,255,.96); }
+.alexa-banner-arrow { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid #e2e7ec; color: var(--brand-primary); background: #fff; cursor: pointer; }
+.alexa-banner-arrow:hover { border-color: var(--brand-primary); }
+.alexa-banner-dots { display: flex; align-items: center; gap: 5px; }
+.alexa-banner-dot { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 5px; background: #cbd4de; cursor: pointer; }
+.alexa-banner-dot.is-active { width: 19px; background: var(--brand-accent); }
 .artwork-alexa { background-color: #eaf0f7; }
 .artwork-bharat { background-color: #f7efe4; }
 .artwork-disc { position: absolute; z-index: -1; border-radius: 50%; }
@@ -160,6 +176,18 @@ img { display: block; max-width: 100%; }
 .assurance-inner { display: flex; min-height: 66px; align-items: center; justify-content: center; gap: 27px; color: #536579; font-size: 11px; font-weight: 600; }
 .assurance-inner i { width: 4px; height: 4px; border-radius: 50%; background: var(--brand-accent); }
 .content-section { padding-block: 82px; }
+.alexa-service-overview { padding-block: 59px 62px; }
+.alexa-service-overview .section-heading { margin-bottom: 24px; }
+.alexa-service-overview .section-heading > p:last-child { margin-top: 10px; }
+.alexa-service-overview-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; }
+.alexa-service-tile { position: relative; display: grid; min-height: 112px; grid-template-columns: 58px 1fr 15px; align-items: center; gap: 13px; padding: 15px; border: 1px solid #e4e9ee; background: #fff; transition: border-color .18s ease, transform .18s ease; }
+.alexa-service-tile:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--brand-primary) 45%, white); }
+.alexa-service-tile-image, .alexa-service-tile-icon { display: grid; width: 58px; height: 58px; place-items: center; object-fit: cover; }
+.alexa-service-tile-icon { color: var(--brand-primary); background: color-mix(in srgb, var(--brand-primary) 8%, white); font-family: Manrope, sans-serif; font-size: 12px; font-weight: 800; }
+.alexa-service-tile-copy { display: grid; gap: 5px; }
+.alexa-service-tile-copy strong { color: #25394f; font-family: Manrope, sans-serif; font-size: 12px; line-height: 1.35; }
+.alexa-service-tile-copy small { color: #788597; font-size: 9px; line-height: 1.45; }
+.alexa-service-tile-arrow { align-self: start; color: var(--brand-accent); font-size: 12px; }
 .catalog-section { background: #f8fafb; }
 .catalog-section > .section-heading { width: min(1180px, calc(100% - 56px)); margin-inline: auto; }
 .catalog-section .section-heading h2 { font-size: clamp(29px, 3vw, 38px); }
@@ -245,6 +273,9 @@ img { display: block; max-width: 100%; }
 
 @media (max-width: 950px) {
   .venture-hero, .brand-hero { min-height: auto; grid-template-columns: 1fr 1fr; gap: 24px; padding-block: 50px 58px; }
+  .alexa-banner { min-height: 360px; grid-template-columns: 1fr 1fr; }
+  .alexa-banner-visual, .alexa-banner-image, .alexa-banner-visual > .brand-hero-artwork { min-height: 360px; }
+  .alexa-service-overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .venture-hero-art { min-height: 340px; }
   .brand-hero-artwork { min-height: 365px; }
   .artwork-brand-card { left: 8%; width: 61%; }
@@ -270,6 +301,20 @@ img { display: block; max-width: 100%; }
   .category-menu summary, .franchise-nav { flex: 0 0 auto; font-size: 10px; white-space: nowrap; }
   .category-menu-panel { position: fixed; top: 122px; left: 17px; width: min(300px, calc(100vw - 34px)); }
   .venture-hero, .brand-hero { grid-template-columns: 1fr; gap: 21px; padding-block: 48px 50px; }
+  .alexa-home-hero { padding-top: 18px; }
+  .alexa-banner { min-height: auto; grid-template-columns: 1fr; }
+  .alexa-banner-visual { min-height: 250px; order: 0; }
+  .alexa-banner-image, .alexa-banner-visual > .brand-hero-artwork { min-height: 250px; }
+  .alexa-banner-copy { padding: 25px 20px 27px; order: 1; }
+  .alexa-banner-copy h1 { font-size: clamp(35px, 10vw, 48px); }
+  .alexa-banner-caption { top: 12px; bottom: auto; left: 12px; gap: 6px; padding: 8px; font-size: 8px; }
+  .alexa-banner-controls { right: 12px; bottom: 12px; gap: 6px; padding: 4px; }
+  .alexa-banner-arrow { width: 28px; height: 28px; }
+  .alexa-service-overview { padding-block: 46px 49px; }
+  .alexa-service-overview .section-heading { margin-bottom: 19px; }
+  .alexa-service-overview-grid { grid-template-columns: 1fr; gap: 9px; }
+  .alexa-service-tile { min-height: 91px; grid-template-columns: 52px 1fr 15px; gap: 11px; padding: 12px; }
+  .alexa-service-tile-image, .alexa-service-tile-icon { width: 52px; height: 52px; }
   .venture-hero h1, .brand-hero h1 { font-size: clamp(39px, 10vw, 54px); }
   .hero-lede { margin-top: 16px; font-size: 13px; }
   .hero-actions { gap: 8px; margin-top: 22px; }
@@ -353,4 +398,8 @@ img { display: block; max-width: 100%; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+.category-menu-panel[hidden],
+.service-grid[hidden] {
+  display: none !important;
 }

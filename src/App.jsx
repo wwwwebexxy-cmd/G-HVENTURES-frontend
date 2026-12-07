@@ -7,14 +7,14 @@ import SiteHeader from "./components/SiteHeader.jsx";
 import SiteFooter from "./components/SiteFooter.jsx";
 import VentureHome from "./components/VentureHome.jsx";
 
-function getRouteSlug() {
-  const route = window.location.pathname.replace(/\/+$/, "");
-  if (route === "/alexa" || route === "/bharat") return route.slice(1);
-  return null;
+function getRouteState() {
+  const segments = window.location.pathname.split("/").filter(Boolean);
+  const slug = ["alexa", "bharat"].includes(segments[0]) ? segments[0] : null;
+  return { slug, categorySlug: slug ? segments[1] || null : null };
 }
 
 export default function App() {
-  const slug = getRouteSlug();
+  const { slug, categorySlug } = getRouteState();
   const [site, setSite] = useState(slug ? previewSites[slug] : previewSites["gh-ventures"]);
   const [brandSites, setBrandSites] = useState(previewSites);
   const [hasLoadError, setHasLoadError] = useState(false);
@@ -30,9 +30,12 @@ export default function App() {
         setBrandSites(Object.fromEntries(contentList.map((item) => [item.slug, item])));
         setSite(content);
         setHasLoadError(false);
-        document.title = slug
-          ? `${content.name} | G&H VENTURES`
-          : "G&H VENTURES | Everyday services, brought together";
+        const selectedCategory = content.categories?.find((item) => item.slug === categorySlug);
+        document.title = selectedCategory
+          ? `${selectedCategory.name} | ${content.name}`
+          : slug
+            ? `${content.name} | G&H VENTURES`
+            : "G&H VENTURES | Everyday services, brought together";
       })
       .catch(() => {
         if (!import.meta.env.DEV && !controller.signal.aborted) setHasLoadError(true);
@@ -41,7 +44,28 @@ export default function App() {
     return () => controller.abort();
   }, [slug]);
 
-  useEffect(() => setOpenSubcategory(null), [slug]);
+  useEffect(() => {
+    if (!categorySlug) {
+      setOpenSubcategory(null);
+      return;
+    }
+
+    const category = site.categories?.find((item) => item.slug === categorySlug);
+    if (!category) return;
+
+    const hash = window.location.hash.slice(1);
+    const targetSubcategory = category.subcategories?.find(
+      (item) => `subcategory-${category.slug}-${item.slug}` === hash,
+    );
+    const firstSubcategory = targetSubcategory || category.subcategories?.[0];
+    setOpenSubcategory(firstSubcategory ? `${category.slug}:${firstSubcategory.slug}` : null);
+
+    if (targetSubcategory) {
+      window.requestAnimationFrame(() => {
+        document.getElementById(hash)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+  }, [categorySlug, site]);
 
   if (hasLoadError) {
     return (
@@ -59,6 +83,7 @@ export default function App() {
     <div className={`app-shell brand-${slug}`} style={{ "--brand-primary": site.primary_color, "--brand-accent": site.accent_color }}>
       <SiteHeader
         activeBrand={slug}
+        activeCategorySlug={categorySlug}
         categories={site.categories}
         onSubcategorySelect={setOpenSubcategory}
         site={site}
@@ -66,6 +91,7 @@ export default function App() {
       />
       <BrandSitePage
         site={site}
+        category={site.categories?.find((item) => item.slug === categorySlug) || null}
         openSubcategory={openSubcategory}
         onOpenSubcategory={(next) => setOpenSubcategory(next)}
       />
