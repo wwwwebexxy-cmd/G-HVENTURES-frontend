@@ -6,6 +6,8 @@ import FloatingContact from "./components/FloatingContact.jsx";
 import SiteHeader from "./components/SiteHeader.jsx";
 import SiteFooter from "./components/SiteFooter.jsx";
 import VentureHome from "./components/VentureHome.jsx";
+import AdminDashboard from "./components/AdminDashboard.jsx";
+import { findSubcategoryPath, subcategoryKey } from "./catalogTree.js";
 
 function getRouteState() {
   const segments = window.location.pathname.split("/").filter(Boolean);
@@ -13,12 +15,26 @@ function getRouteState() {
   return { slug, categorySlug: slug ? segments[1] || null : null };
 }
 
-export default function App() {
+function PublicApp() {
   const { slug, categorySlug } = getRouteState();
   const [site, setSite] = useState(slug ? previewSites[slug] : previewSites["gh-ventures"]);
   const [brandSites, setBrandSites] = useState(previewSites);
   const [hasLoadError, setHasLoadError] = useState(false);
-  const [openSubcategory, setOpenSubcategory] = useState(null);
+  const [openSubcategory, setOpenSubcategory] = useState(() => new Set());
+  const [routeHash, setRouteHash] = useState(window.location.hash);
+
+  const toggleSubcategory = (key) => setOpenSubcategory((previous) => {
+    const next = new Set(previous);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    return next;
+  });
+
+  useEffect(() => {
+    const updateHash = () => setRouteHash(window.location.hash);
+    window.addEventListener("hashchange", updateHash);
+    return () => window.removeEventListener("hashchange", updateHash);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -45,27 +61,23 @@ export default function App() {
   }, [slug]);
 
   useEffect(() => {
-    if (!categorySlug) {
-      setOpenSubcategory(null);
-      return;
-    }
+    const hash = routeHash.slice(1);
+    const selectedCategory = categorySlug
+      ? site.categories?.find((item) => item.slug === categorySlug)
+      : site.categories?.find((item) => findSubcategoryPath(item, hash));
+    const targetPath = findSubcategoryPath(selectedCategory, hash);
 
-    const category = site.categories?.find((item) => item.slug === categorySlug);
-    if (!category) return;
-
-    const hash = window.location.hash.slice(1);
-    const targetSubcategory = category.subcategories?.find(
-      (item) => `subcategory-${category.slug}-${item.slug}` === hash,
-    );
-    const firstSubcategory = targetSubcategory || category.subcategories?.[0];
-    setOpenSubcategory(firstSubcategory ? `${category.slug}:${firstSubcategory.slug}` : null);
-
-    if (targetSubcategory) {
+    if (targetPath) {
+      setOpenSubcategory(new Set(targetPath.map((_, index) => subcategoryKey(selectedCategory.slug, targetPath.slice(0, index + 1)))));
       window.requestAnimationFrame(() => {
         document.getElementById(hash)?.scrollIntoView({ behavior: "smooth", block: "start" });
       });
+      return;
     }
-  }, [categorySlug, site]);
+
+    const defaultRoot = selectedCategory?.subcategories?.[0];
+    setOpenSubcategory(defaultRoot ? new Set([subcategoryKey(selectedCategory.slug, [defaultRoot])]) : new Set());
+  }, [categorySlug, routeHash, site]);
 
   if (hasLoadError) {
     return (
@@ -85,7 +97,13 @@ export default function App() {
         activeBrand={slug}
         activeCategorySlug={categorySlug}
         categories={site.categories}
-        onSubcategorySelect={setOpenSubcategory}
+        onSubcategorySelect={(selection) => setOpenSubcategory((previous) => {
+          const next = new Set(previous);
+          if (Array.isArray(selection)) selection.forEach((key) => next.add(key));
+          else if (next.has(selection)) next.delete(selection);
+          else next.add(selection);
+          return next;
+        })}
         site={site}
         brandSites={brandSites}
       />
@@ -93,10 +111,17 @@ export default function App() {
         site={site}
         category={site.categories?.find((item) => item.slug === categorySlug) || null}
         openSubcategory={openSubcategory}
-        onOpenSubcategory={(next) => setOpenSubcategory(next)}
+        onOpenSubcategory={toggleSubcategory}
       />
       <SiteFooter site={site} />
       <FloatingContact site={site} />
     </div>
   );
+}
+
+export default function App() {
+  if (window.location.pathname.startsWith("/gh-ventures/dashboard")) {
+    return <AdminDashboard />;
+  }
+  return <PublicApp />;
 }

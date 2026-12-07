@@ -291,3 +291,70 @@
 @media (prefers-reduced-motion: reduce) {
   .brand-alexa *, .brand-alexa *::before, .brand-alexa *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+.brand-alexa .category-menu-tree { min-width: 0; }
+.brand-alexa .category-menu-children { display: grid; gap: 2px; margin: 0 0 5px 12px; padding-left: 9px; border-left: 1px solid #e7ebef; }
+.brand-alexa .category-menu-children a { min-height: 33px; padding-block: 7px; color: #68798b; font-size: 10px; }
+.brand-alexa .subcategory-content[hidden] { display: none; }
+.brand-alexa .subcategory-content { padding-bottom: 12px; }
+.brand-alexa .subcategory-children { display: grid; gap: 8px; margin: 0 12px 4px 26px; padding-left: 12px; border-left: 1px solid #e5eaf0; }
+.brand-alexa .subcategory-group.is-nested { border-color: #e8edf2; background: #fbfcfd; }
+.brand-alexa .subcategory-group.is-nested .subcategory-heading { min-height: 57px; }
+.brand-alexa .subcategory-group.is-nested .subcategory-icon { width: 35px; height: 35px; flex-basis: 35px; font-size: 14px; }
+.brand-alexa .service-card-price { color: var(--alexa-red) !important; font-size: 11px !important; font-weight: 800; }
+.brand-alexa .alexa-featured-services { padding-block: 14px 78px; }
+.brand-alexa .alexa-featured-services .section-heading h2 { color: var(--alexa-ink); font-family: Manrope, sans-serif; font-size: clamp(30px, 3.3vw, 42px); letter-spacing: -.05em; }
+.brand-alexa .alexa-featured-services .section-heading .eyebrow { color: var(--alexa-red); }
+.brand-alexa .alexa-featured-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.brand-alexa .alexa-featured-card { overflow: hidden; border: 1px solid var(--alexa-border); border-radius: 6px; background: #fff; }
+.brand-alexa .alexa-featured-image { display: grid; height: 165px; place-items: center; color: var(--alexa-navy); background: #edf2f6; }
+.brand-alexa .alexa-featured-image img { width: 100%; height: 100%; object-fit: cover; }
+.brand-alexa .alexa-featured-image svg { font-size: 35px; }
+.brand-alexa .alexa-featured-copy { padding: 15px; }
+.brand-alexa .alexa-featured-copy .eyebrow { margin-bottom: 7px; color: var(--alexa-red); font-size: 8px; }
+.brand-alexa .alexa-featured-copy h3 { margin: 0; color: var(--alexa-ink); font-family: Manrope, sans-serif; font-size: 15px; }
+.brand-alexa .alexa-featured-copy > p:not(.eyebrow) { min-height: 34px; margin: 7px 0 12px; color: var(--alexa-muted); font-size: 10px; line-height: 1.6; }
+.brand-alexa .alexa-featured-copy .text-link { display: inline-flex; align-items: center; gap: 5px; color: var(--alexa-red); font-size: 9px; font-weight: 700; }
+.brand-alexa .alexa-category-banners { position: relative; display: grid; min-height: 260px; grid-template-columns: 1fr 1fr; overflow: hidden; margin-bottom: 26px; border: 1px solid var(--alexa-border); border-radius: 7px; background: #f4f6f8; }
+.brand-alexa .alexa-category-banner-photo { min-height: 260px; background: #e8edf2; }
+.brand-alexa .alexa-category-banner-photo img { width: 100%; height: 100%; min-height: 260px; object-fit: cover; }
+.brand-alexa .alexa-category-banner-copy { align-self: center; padding: 32px clamp(22px, 4vw, 52px); }
+.brand-alexa .alexa-category-banner-copy .eyebrow { color: var(--alexa-red); }
+.brand-alexa .alexa-category-banner-copy h2 { margin: 0; color: var(--alexa-ink); font-family: Manrope, sans-serif; font-size: clamp(25px, 3.2vw, 38px); letter-spacing: -.04em; }
+.brand-alexa .alexa-category-banner-copy > p:not(.eyebrow) { margin: 12px 0 17px; color: var(--alexa-muted); font-size: 12px; line-height: 1.7; }
+.brand-alexa .alexa-category-banner-controls { position: absolute; right: 18px; bottom: 16px; display: flex; gap: 6px; }
+.brand-alexa .alexa-category-banner-controls button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 6px; background: #aeb9c5; cursor: pointer; }
+.brand-alexa .alexa-category-banner-controls button[aria-pressed="true"] { width: 19px; background: var(--alexa-red); }
+.brand-alexa .alexa-category-assurance .section-heading .eyebrow,
+.brand-alexa .alexa-category-process .section-heading .eyebrow { color: var(--alexa-red); }
+.brand-alexa .alexa-category-process { padding-block: 62px 72px; background: #f7f9fb; }
+.brand-alexa .alexa-category-process .section-heading h2 { color: var(--alexa-ink); font-family: Manrope, sans-serif; font-size: clamp(28px, 3.2vw, 38px); }
+.brand-alexa .alexa-category-process-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; margin: 25px 0 0; padding: 0; list-style: none; }
+.brand-alexa .alexa-category-process-list li { display: flex; gap: 15px; padding: 20px; border: 1px solid var(--alexa-border); border-radius: 5px; background: #fff; }
+.brand-alexa .alexa-category-process-list li > span { color: var(--alexa-red); font-family: Manrope, sans-serif; font-size: 12px; font-weight: 800; }
+.brand-alexa .alexa-category-process-list h3 { margin: 0; color: var(--alexa-ink); font-size: 13px; }
+.brand-alexa .alexa-category-process-list p { margin: 7px 0 0; color: var(--alexa-muted); font-size: 10px; line-height: 1.65; }
+
+@media (max-width: 980px) {
+  .brand-alexa .alexa-featured-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .brand-alexa .alexa-featured-services { padding-block: 0 52px; }
+  .brand-alexa .alexa-featured-grid { gap: 8px; }
+  .brand-alexa .alexa-featured-image { height: 125px; }
+  .brand-alexa .alexa-featured-copy { padding: 11px; }
+  .brand-alexa .alexa-featured-copy h3 { font-size: 12px; }
+  .brand-alexa .alexa-featured-copy > p:not(.eyebrow) { min-height: 0; font-size: 9px; }
+  .brand-alexa .alexa-featured-copy .text-link { font-size: 8px; }
+  .brand-alexa .alexa-category-banners { min-height: 0; grid-template-columns: 1fr; margin-bottom: 18px; }
+  .brand-alexa .alexa-category-banner-photo,
+  .brand-alexa .alexa-category-banner-photo img { min-height: 170px; height: 170px; }
+  .brand-alexa .alexa-category-banner-copy { padding: 21px; }
+  .brand-alexa .alexa-category-banner-copy h2 { font-size: 24px; }
+  .brand-alexa .alexa-category-banner-controls { right: 14px; bottom: 13px; }
+  .brand-alexa .alexa-category-process { padding-block: 45px; }
+  .brand-alexa .alexa-category-process-list { grid-template-columns: 1fr; gap: 8px; margin-top: 18px; }
+  .brand-alexa .alexa-category-process-list li { padding: 16px; }
+  .brand-alexa .alexa-category-page .subcategory-children { margin-left: 12px; padding-left: 8px; }
+}

@@ -4,10 +4,11 @@ const service = (title, description = "Contact us on WhatsApp to confirm availab
   whatsapp_message: `Hello, I would like to enquire about ${title}.`,
 });
 
-const subcategory = (name, titles) => ({
+const subcategory = (name, titles, children = []) => ({
   name,
   slug: name.toLowerCase().replaceAll(" ", "-"),
   services: titles.map((title) => service(title)),
+  children,
 });
 
 const category = (name, icon_key, children) => ({
@@ -76,7 +77,10 @@ export const previewSites = {
     categories: [
       category("Appliance Care", "appliance", [
         subcategory("Air Conditioner", ["AC service and repair", "AC installation", "AC gas refill", "AC maintenance"]),
-        subcategory("Refrigerator", ["Refrigerator repair", "Refrigerator maintenance", "Fridge cooling enquiry"]),
+        subcategory("Refrigerator", [], [
+          subcategory("Refrigeration", ["Refrigerator repair", "Refrigerator maintenance", "Fridge cooling enquiry"]),
+          subcategory("Installation", ["Refrigerator installation"]),
+        ]),
         subcategory("Washing Machine", ["Washing machine repair", "Washing machine installation", "Washer maintenance"]),
         subcategory("Television", ["LED TV repair", "TV installation", "Wall mount installation"]),
         subcategory("Water Purifier", ["RO service and repair", "RO filter replacement", "Water purifier installation"]),
@@ -132,9 +136,11 @@ export const previewSites = {
         subcategory("Utility Services", ["Bill payment and recharge enquiry"]),
       ]),
       category("Digital Point", "point", [
+        subcategory("Digital Center", ["Digital Center service enquiry"]),
         subcategory("Digital Kendra", ["Digital Kendra service enquiry"]),
         subcategory("Digital Store", ["Digital Store product enquiry"]),
-        subcategory("Jan Aushadhi Information", ["Jan Aushadhi service enquiry"]),
+        subcategory("Ayurvedic Center", ["Ayurvedic Center service enquiry"]),
+        subcategory("Jan Aushadhi Kendra", ["Jan Aushadhi service enquiry"]),
       ]),
     ],
     sections: [

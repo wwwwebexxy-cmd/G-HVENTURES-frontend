@@ -1,15 +1,20 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   FiArrowDown,
   FiArrowLeft,
   FiArrowUpRight,
   FiCheck,
   FiClock,
+  FiHome,
   FiMapPin,
+  FiMessageCircle,
+  FiMonitor,
   FiShield,
+  FiTool,
 } from "react-icons/fi";
 import ServiceCatalog from "./ServiceCatalog.jsx";
 import { getCategoryImage, getCategoryVisual } from "./serviceVisuals.js";
+import { flattenSubcategories } from "../catalogTree.js";
 
 const brandLogo = {
   alexa: "/brands/alexa.png",
@@ -24,27 +29,36 @@ function WhatsAppLink({ site, className = "button button-primary", children, mes
 
 function AlexaBanner({ site }) {
   const additionalBanners = (site.sections || []).filter((section) => section.section_key.startsWith("banner-"));
-  const slides = [
-    {
-      id: "homepage-banner",
-      title: site.hero_title || "Home services at your doorstep.",
-      body: site.hero_copy,
-      image_url: site.hero_image_url,
-      image_alt: site.hero_image_alt,
-    },
-    ...additionalBanners.map((section) => ({
-      id: section.section_key,
-      title: section.title,
-      body: section.body,
-      image_url: section.image_url,
-      image_alt: section.image_alt,
-    })),
-  ];
+  const managedBanners = site.banners?.length ? site.banners : [];
+  const slides = managedBanners.length
+    ? managedBanners.map((banner) => ({ ...banner, id: `banner-${banner.id}` }))
+    : [
+        {
+          id: "homepage-banner",
+          title: site.hero_title || "Home services at your doorstep.",
+          body: site.hero_copy,
+          image_url: site.hero_image_url,
+          image_alt: site.hero_image_alt,
+        },
+        ...additionalBanners.map((section) => ({
+          id: section.section_key,
+          title: section.title,
+          body: section.body,
+          image_url: section.image_url,
+          image_alt: section.image_alt,
+        })),
+      ];
   const [activeIndex, setActiveIndex] = useState(0);
   const selectedIndex = activeIndex % slides.length;
   const slide = slides[selectedIndex];
-  const slideCategory = site.categories?.find((category) => slide.id.includes(category.slug));
+  const slideCategory = site.categories?.find((category) => category.slug === slide.category_slug || slide.id.includes(category.slug));
   const image = slide.image_url || getCategoryImage(slideCategory || site.categories?.[0]);
+
+  useEffect(() => {
+    if (slides.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    const timer = window.setInterval(() => setActiveIndex((index) => (index + 1) % slides.length), 6000);
+    return () => window.clearInterval(timer);
+  }, [slides.length]);
 
   return (
     <section className="alexa-banner" aria-roledescription="carousel" aria-label="Alexa service banners">
@@ -53,7 +67,7 @@ function AlexaBanner({ site }) {
         <h1>{slide.title}</h1>
         <p className="hero-lede">{slide.body || site.hero_copy}</p>
         <div className="hero-actions">
-          <a className="button button-primary" href="#services">Browse services <FiArrowDown aria-hidden="true" /></a>
+          <a className="button button-primary" href={slide.button_url || "#services"}>{slide.button_label || "Browse services"} <FiArrowDown aria-hidden="true" /></a>
           <WhatsAppLink site={site} className="button button-secondary">Ask on WhatsApp <FiArrowUpRight aria-hidden="true" /></WhatsAppLink>
         </div>
         <p className="service-area-note"><FiMapPin aria-hidden="true" /> Serving Hubballi–Dharwad, Karnataka</p>
@@ -94,6 +108,84 @@ function AlexaBanner({ site }) {
           </div>
         )}
       </div>
+    </section>
+  );
+}
+
+function FeaturedServices({ site, categories = [] }) {
+  const services = categories.flatMap((category) =>
+    flattenSubcategories(category.subcategories).flatMap(({ node, path }) =>
+      (node.services || []).map((service) => ({ category, path, service })),
+    ),
+  );
+  const selected = services.filter(({ service }) => service.is_featured).slice(0, 4);
+  const items = selected.length ? selected : services.slice(0, 4);
+  if (!items.length) return null;
+
+  return (
+    <section className="alexa-featured-services page-container content-section" aria-labelledby="alexa-featured-heading">
+      <div className="section-heading section-heading-split">
+        <div><p className="eyebrow">FEATURED SERVICES</p><h2 id="alexa-featured-heading">Start with a service.</h2></div>
+        <p>Choose a service and tell our team what you need on WhatsApp.</p>
+      </div>
+      <div className="alexa-featured-grid">
+        {items.map(({ category, path, service }) => {
+          const phone = (site.whatsapp_number || "+918111237398").replace(/\D/g, "");
+          const message = service.whatsapp_message || `Hello, I would like to enquire about ${service.title}.`;
+          const ImageIcon = getCategoryVisual(category).icon;
+          const image = service.image_url || path.at(-1)?.image_url || getCategoryImage(category);
+          return (
+            <article className="alexa-featured-card" key={`${category.slug}-${path.map((node) => node.slug).join("-")}-${service.slug}`}>
+              <a className="alexa-featured-image" href={`/${site.slug}/${category.slug}`} aria-label={`View ${category.name} services`}>
+                {image ? <img src={image} alt={service.image_alt || path.at(-1)?.image_alt || category.image_alt || ""} loading="lazy" /> : <span aria-hidden="true"><ImageIcon /></span>}
+              </a>
+              <div className="alexa-featured-copy">
+                <p className="eyebrow">{category.name}</p>
+                <h3>{service.title}</h3>
+                <p>{service.description || path.map((node) => node.name).join(" / ")}</p>
+                <a className="text-link" href={`https://wa.me/${phone}?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer">
+                  Enquire on WhatsApp <FiArrowUpRight aria-hidden="true" />
+                </a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function CategoryBannerCarousel({ banners, fallbackImage, fallbackAlt }) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const slides = banners || [];
+  const selectedIndex = slides.length ? activeIndex % slides.length : 0;
+  const slide = slides[selectedIndex];
+
+  useEffect(() => {
+    if (slides.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    const timer = window.setInterval(() => setActiveIndex((index) => (index + 1) % slides.length), 6000);
+    return () => window.clearInterval(timer);
+  }, [slides.length]);
+
+  if (!slides.length) return null;
+  return (
+    <section className="alexa-category-banners page-container" aria-roledescription="carousel" aria-label="Service banners">
+      <div className="alexa-category-banner-photo">
+        {(slide.image_url || fallbackImage) && <img src={slide.image_url || fallbackImage} alt={slide.image_alt || fallbackAlt || slide.title} />}
+      </div>
+      <div className="alexa-category-banner-copy" aria-live="polite">
+        <p className="eyebrow">GH ALEXA SERVICE</p>
+        <h2>{slide.title}</h2>
+        {slide.body && <p>{slide.body}</p>}
+        <a className="button button-primary" href={slide.button_url || "#catalog"}>{slide.button_label || "Explore services"} <FiArrowUpRight aria-hidden="true" /></a>
+      </div>
+      {slides.length > 1 && (
+        <div className="alexa-category-banner-controls" aria-label="Choose a service banner">
+          {slides.map((item, index) => (
+            <button key={item.id} type="button" aria-label={`Show banner ${index + 1}: ${item.title}`} aria-pressed={index === selectedIndex} onClick={() => setActiveIndex(index)} />
+          ))}
+        </div>
+      )}
     </section>
   );
 }
@@ -161,15 +253,15 @@ function HeroArtwork({ site }) {
       </div>
       {site.slug === "alexa" ? (
         <>
-          <div className="artwork-mini-card mini-tools"><span>✳</span><b>Appliance care</b><small>Service at home</small></div>
-          <div className="artwork-mini-card mini-home"><span>⌂</span><b>Home care</b><small>Friendly local help</small></div>
-          <div className="artwork-mini-card mini-chat"><span>↗</span><b>WhatsApp</b><small>Ask us directly</small></div>
+          <div className="artwork-mini-card mini-tools"><span><FiTool aria-hidden="true" /></span><b>Appliance care</b><small>Service at home</small></div>
+          <div className="artwork-mini-card mini-home"><span><FiHome aria-hidden="true" /></span><b>Home care</b><small>Friendly local help</small></div>
+          <div className="artwork-mini-card mini-chat"><span><FiMessageCircle aria-hidden="true" /></span><b>WhatsApp</b><small>Ask us directly</small></div>
         </>
       ) : (
         <>
-          <div className="artwork-mini-card mini-tools"><span>01</span><b>Digital services</b><small>Simple enquiries</small></div>
-          <div className="artwork-mini-card mini-home"><span>02</span><b>Local assistance</b><small>Hubballi–Dharwad</small></div>
-          <div className="artwork-mini-card mini-chat"><span>03</span><b>Talk to our team</b><small>WhatsApp enquiry</small></div>
+          <div className="artwork-mini-card mini-tools"><span><FiMonitor aria-hidden="true" /></span><b>Digital services</b><small>Simple enquiries</small></div>
+          <div className="artwork-mini-card mini-home"><span><FiMapPin aria-hidden="true" /></span><b>Local assistance</b><small>Hubballi–Dharwad</small></div>
+          <div className="artwork-mini-card mini-chat"><span><FiMessageCircle aria-hidden="true" /></span><b>Talk to our team</b><small>WhatsApp enquiry</small></div>
         </>
       )}
     </div>
@@ -206,7 +298,7 @@ function AboutBlock({ site }) {
 
   return (
     <section className="brand-about page-container content-section" id="about">
-      <div className="brand-about-label"><p className="eyebrow">A LITTLE ABOUT US</p><span aria-hidden="true">✳</span></div>
+      <div className="brand-about-label"><p className="eyebrow">A LITTLE ABOUT US</p></div>
       <div>
         <h2>{about.title}</h2>
         {about.image_url && <img className="brand-about-image" src={about.image_url} alt={about.image_alt || ""} loading="lazy" />}
@@ -236,7 +328,7 @@ function PartnerBrands({ brands, site }) {
         ) : (
           <div className="repair-brand-empty">
             <p>Tell us your appliance brand and model. Our team will confirm service availability.</p>
-            <WhatsAppLink site={site} className="text-link">Ask about your brand <span aria-hidden="true">↗</span></WhatsAppLink>
+            <WhatsAppLink site={site} className="text-link">Ask about your brand <span aria-hidden="true"><FiArrowUpRight /></span></WhatsAppLink>
           </div>
         )}
       </div>
@@ -256,8 +348,8 @@ function AlexaCategoryPage({ site, category, openSubcategory, onOpenSubcategory 
         <div className="alexa-category-hero-copy">
           <a className="alexa-back-link" href={`/${site.slug}`}><FiArrowLeft aria-hidden="true" /> All Alexa services</a>
           <p className="eyebrow"><span className="eyebrow-dot" /> GH ALEXA · {category.name}</p>
-          <h1>{category.name}<br /><span>at your doorstep.</span></h1>
-          <p className="alexa-category-intro">{category.description || `Find ${category.name.toLowerCase()} services for your home in Hubballi–Dharwad. Browse the service groups and tell us what you need on WhatsApp.`}</p>
+          <h1>{category.hero_title || <>{category.name}<br /><span>at your doorstep.</span></>}</h1>
+          <p className="alexa-category-intro">{category.hero_copy || category.description || `Find ${category.name.toLowerCase()} services for your home in Hubballi–Dharwad. Browse the service groups and tell us what you need on WhatsApp.`}</p>
           <div className="alexa-category-facts">
             <span><FiCheck aria-hidden="true" /> Direct WhatsApp enquiry</span>
             <span><FiMapPin aria-hidden="true" /> Hubballi–Dharwad</span>
@@ -276,6 +368,8 @@ function AlexaCategoryPage({ site, category, openSubcategory, onOpenSubcategory 
         </div>
       </section>
 
+      <CategoryBannerCarousel banners={category.banners} fallbackImage={image} fallbackAlt={category.image_alt || visual.alt} />
+
       {category.subcategories?.length > 0 && (
         <section className="alexa-category-shortcuts page-container" aria-label={`Popular ${category.name} service groups`}>
           <div className="alexa-category-shortcuts-title"><p className="eyebrow">EXPLORE SERVICE GROUPS</p><span>{category.subcategories.length} groups</span></div>
@@ -288,7 +382,9 @@ function AlexaCategoryPage({ site, category, openSubcategory, onOpenSubcategory 
                   href={`#subcategory-${category.slug}-${subcategory.slug}`}
                   className="alexa-category-shortcut"
                   key={subcategory.slug}
-                  onClick={() => onOpenSubcategory(target)}
+                  onClick={() => {
+                    if (!openSubcategory.has(target)) onOpenSubcategory(target);
+                  }}
                 >
                   <span><SubcategoryIcon aria-hidden="true" /></span>
                   <strong>{subcategory.name}</strong>
@@ -305,8 +401,8 @@ function AlexaCategoryPage({ site, category, openSubcategory, onOpenSubcategory 
       <section className="alexa-category-assurance content-section">
         <div className="page-container">
           <div className="section-heading section-heading-center">
-            <p className="eyebrow">A CLEAR, LOCAL PROCESS</p>
-            <h2>Know what happens next.</h2>
+            <p className="eyebrow">WHY CHOOSE GH ALEXA</p>
+            <h2>Care that feels clear from the start.</h2>
             <p>Tell us about the service. Our team will confirm the details with you before anything is arranged.</p>
           </div>
           <div className="alexa-category-assurance-grid">
@@ -314,6 +410,24 @@ function AlexaCategoryPage({ site, category, openSubcategory, onOpenSubcategory 
             <article><span><FiMapPin aria-hidden="true" /></span><h3>Local assistance</h3><p>Service enquiries are handled for Hubballi–Dharwad.</p></article>
             <article><span><FiCheck aria-hidden="true" /></span><h3>Confirm before visit</h3><p>Availability and next steps are confirmed over WhatsApp.</p></article>
           </div>
+        </div>
+      </section>
+
+      <section className="alexa-category-process content-section" aria-labelledby="alexa-process-heading">
+        <div className="page-container">
+          <div className="section-heading">
+            <p className="eyebrow">SERVICE PROCESS</p>
+            <h2 id="alexa-process-heading">Three simple steps to get started.</h2>
+          </div>
+          <ol className="alexa-category-process-list">
+            {[
+              ["Choose a service", "Open a service group and select the work you need."],
+              ["Share the details", "Send the service name and a short description on WhatsApp."],
+              ["Confirm the visit", "Our team will confirm availability, timing and next steps."],
+            ].map(([title, body], index) => (
+              <li key={title}><span>0{index + 1}</span><div><h3>{title}</h3><p>{body}</p></div></li>
+            ))}
+          </ol>
         </div>
       </section>
 
@@ -355,7 +469,7 @@ function FranchiseBlock({ site }) {
           <h2>{section?.title || "Become a Franchise Partner"}</h2>
           <p>{section?.body || "Contact our team to learn about joining the G&H service network."}</p>
         </div>
-        <WhatsAppLink site={site} className="button button-light">Talk to our team <span aria-hidden="true">↗</span></WhatsAppLink>
+        <WhatsAppLink site={site} className="button button-light">Talk to our team <FiArrowUpRight aria-hidden="true" /></WhatsAppLink>
       </div>
     </section>
   );
@@ -385,10 +499,10 @@ export default function BrandSitePage({ site, category = null, openSubcategory, 
             <h1>{site.hero_title}</h1>
             <p className="hero-lede">{site.hero_copy}</p>
             <div className="hero-actions">
-              <a className="button button-primary" href="#catalog">Browse services <span aria-hidden="true">↓</span></a>
-              <WhatsAppLink site={site} className="button button-secondary">Ask on WhatsApp <span aria-hidden="true">↗</span></WhatsAppLink>
+              <a className="button button-primary" href="#catalog">Browse services <FiArrowDown aria-hidden="true" /></a>
+              <WhatsAppLink site={site} className="button button-secondary">Ask on WhatsApp <FiArrowUpRight aria-hidden="true" /></WhatsAppLink>
             </div>
-            <p className="service-area-note"><span aria-hidden="true">⌖</span> Serving Hubballi–Dharwad, Karnataka</p>
+            <p className="service-area-note"><span aria-hidden="true"><FiMapPin /></span> Serving Hubballi–Dharwad, Karnataka</p>
           </div>
           <HeroArtwork site={site} />
         </section>
@@ -401,6 +515,7 @@ export default function BrandSitePage({ site, category = null, openSubcategory, 
         </div>
       </div>
       {site.slug === "alexa" && <AlexaServiceOverview categories={site.categories} site={site} />}
+      {site.slug === "alexa" && <FeaturedServices site={site} categories={site.categories} />}
       {site.slug !== "alexa" && <ServiceCatalog site={site} openSubcategory={openSubcategory} onOpenSubcategory={onOpenSubcategory} />}
       {site.slug === "alexa" && <PartnerBrands site={site} brands={site.partner_brands?.filter((brand) => brand.kind === "repair")} />}
       <HowItWorks site={site} />

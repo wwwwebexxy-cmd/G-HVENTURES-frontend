@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { FiArrowUpRight, FiChevronDown, FiMenu, FiX } from "react-icons/fi";
+import { subcategoryAnchor, subcategoryKey } from "../catalogTree.js";
 import { getCategoryImage, getCategoryVisual } from "./serviceVisuals.js";
 
 const brands = [
@@ -26,6 +27,31 @@ export function BrandSelector({ activeBrand, brandSites = {} }) {
       ))}
     </nav>
   );
+}
+
+function countGroups(nodes = []) {
+  return nodes.reduce((count, node) => count + 1 + countGroups(node.children || []), 0);
+}
+
+function ServiceGroupLinks({ activeBrand, category, nodes = [], path = [], onSelect }) {
+  return nodes.map((node) => {
+    const nextPath = [...path, node];
+    const keys = nextPath.map((_, index) => subcategoryKey(category.slug, nextPath.slice(0, index + 1)));
+    const base = activeBrand === "alexa" ? `/alexa/${category.slug}` : `/${activeBrand}`;
+    return (
+      <div className="category-menu-tree" key={keys.at(-1)}>
+        <a href={`${base}#${subcategoryAnchor(category.slug, nextPath)}`} onClick={() => onSelect?.(keys)}>
+          <span>{node.name}</span>
+          <FiArrowUpRight aria-hidden="true" />
+        </a>
+        {node.children?.length > 0 && (
+          <div className="category-menu-children">
+            <ServiceGroupLinks activeBrand={activeBrand} category={category} nodes={node.children} path={nextPath} onSelect={onSelect} />
+          </div>
+        )}
+      </div>
+    );
+  });
 }
 
 export default function SiteHeader({ activeBrand = null, activeCategorySlug = null, categories = [], onSubcategorySelect, site, brandSites }) {
@@ -111,7 +137,7 @@ export default function SiteHeader({ activeBrand = null, activeCategorySlug = nu
                       </span>
                     )}
                     <div>
-                      <small>{category.subcategories?.length || 0} service groups</small>
+                      <small>{countGroups(category.subcategories)} service groups</small>
                       <strong>{category.name}</strong>
                       <a className="category-menu-all" href={categoryHref} onClick={() => setMobileMenuOpen(false)}>
                         Explore all services <FiArrowUpRight aria-hidden="true" />
@@ -119,21 +145,15 @@ export default function SiteHeader({ activeBrand = null, activeCategorySlug = nu
                     </div>
                   </div>
                   <div className="category-menu-list" aria-label={`${category.name} service groups`}>
-                    {category.subcategories?.map((subcategory) => (
-                      <a
-                        href={activeBrand === "alexa"
-                          ? `/${activeBrand}/${category.slug}#subcategory-${category.slug}-${subcategory.slug}`
-                          : `/${activeBrand}#subcategory-${category.slug}-${subcategory.slug}`}
-                        key={subcategory.slug}
-                        onClick={() => {
-                          onSubcategorySelect?.(`${category.slug}:${subcategory.slug}`);
-                          setMobileMenuOpen(false);
-                        }}
-                      >
-                        <span>{subcategory.name}</span>
-                        <FiArrowUpRight aria-hidden="true" />
-                      </a>
-                    ))}
+                    <ServiceGroupLinks
+                      activeBrand={activeBrand}
+                      category={category}
+                      nodes={category.subcategories}
+                      onSelect={(keys) => {
+                        onSubcategorySelect?.(keys);
+                        setMobileMenuOpen(false);
+                      }}
+                    />
                     {!category.subcategories?.length && <span className="menu-empty">Services are being added.</span>}
                   </div>
                 </div>

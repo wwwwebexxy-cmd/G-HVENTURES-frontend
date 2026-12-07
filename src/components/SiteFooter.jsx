@@ -1,3 +1,5 @@
+import { FiArrowUpRight } from "react-icons/fi";
+
 function isGoogleMapsEmbed(value) {
   if (!value) return false;
   try {
@@ -24,8 +26,8 @@ export default function SiteFooter({ site }) {
         <div className="footer-about">
           <a href="/" className="footer-brand">G&amp;H VENTURES</a>
           <p>Convenient, reliable and affordable home and digital services for everyday needs.</p>
-          <a className="footer-brand-link" href="/alexa">GH Alexa <span aria-hidden="true">↗</span></a>
-          <a className="footer-brand-link" href="/bharat">GH Bharat Digital Point <span aria-hidden="true">↗</span></a>
+          <a className="footer-brand-link" href="/alexa">GH Alexa <span aria-hidden="true"><FiArrowUpRight /></span></a>
+          <a className="footer-brand-link" href="/bharat">GH Bharat Digital Point <span aria-hidden="true"><FiArrowUpRight /></span></a>
         </div>
         <div className="footer-contact">
           <p className="eyebrow">CONTACT</p>
@@ -34,7 +36,7 @@ export default function SiteFooter({ site }) {
           <p>{site.office_address || "Hubballi–Dharwad, Karnataka, India"}</p>
           {mapUrl && (
             <>
-              <a className="map-link" href={mapUrl} target="_blank" rel="noreferrer">View verified location <span aria-hidden="true">↗</span></a>
+              <a className="map-link" href={mapUrl} target="_blank" rel="noreferrer">View verified location <span aria-hidden="true"><FiArrowUpRight /></span></a>
               <iframe
                 className="footer-map"
                 src={mapUrl}

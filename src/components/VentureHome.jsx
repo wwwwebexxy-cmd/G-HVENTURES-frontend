@@ -1,4 +1,5 @@
 import { previewSites } from "../previewData.js";
+import { FiArrowRight, FiArrowUpRight, FiHome, FiMapPin, FiMonitor } from "react-icons/fi";
 import FloatingContact from "./FloatingContact.jsx";
 import SiteFooter from "./SiteFooter.jsx";
 import SiteHeader from "./SiteHeader.jsx";
@@ -41,13 +42,13 @@ function BrandCard({ brand, brandSite }) {
     <a className={`brand-feature-card ${brand.theme}`} href={`/${brand.slug}`}>
       <div className="brand-feature-topline">
         <span className="brand-feature-label">{brand.label}</span>
-        <span className="brand-feature-arrow" aria-hidden="true">↗</span>
+        <span className="brand-feature-arrow" aria-hidden="true"><FiArrowUpRight /></span>
       </div>
       <img src={brandSite?.logo_url || brand.logo} alt={brandSite?.logo_alt || brand.alt} loading="lazy" />
       <div className="brand-feature-copy">
         <h2>{brand.title}</h2>
         <p>{brand.copy}</p>
-        <span className="text-link">{brand.action} <span aria-hidden="true">→</span></span>
+        <span className="text-link">{brand.action} <span aria-hidden="true"><FiArrowRight /></span></span>
       </div>
     </a>
   );
@@ -75,18 +76,18 @@ export default function VentureHome({ site = previewSites["gh-ventures"], brandS
             <h1>Helpful services.<br /><em>Closer to home.</em></h1>
             <p className="hero-lede">A single home for home services and digital assistance. Choose the brand that fits your need.</p>
             <div className="hero-actions">
-              <a className="button button-primary" href="/alexa">Explore Alexa <span aria-hidden="true">→</span></a>
-              <a className="button button-secondary" href="/bharat">Explore Bharat <span aria-hidden="true">→</span></a>
+              <a className="button button-primary" href="/alexa">Explore Alexa <FiArrowRight aria-hidden="true" /></a>
+              <a className="button button-secondary" href="/bharat">Explore Bharat <FiArrowRight aria-hidden="true" /></a>
             </div>
-            <div className="venture-promise"><span aria-hidden="true">✳</span> Convenient, reliable and affordable solutions under one roof.</div>
+            <div className="venture-promise">Convenient, reliable and affordable solutions under one roof.</div>
           </div>
           <div className="venture-hero-art" aria-label="G&H VENTURES brings home and digital services together">
             <div className="venture-art-ring ring-one" />
             <div className="venture-art-ring ring-two" />
             <img className="venture-hero-logo" src={site.logo_url || "/brands/gh-ventures.png"} alt={site.logo_alt || "G&H VENTURES"} />
-            <div className="floating-label label-home"><span>⌂</span> Home services</div>
-            <div className="floating-label label-digital"><span>◉</span> Digital services</div>
-            <div className="floating-label label-local"><span>✳</span> Local support</div>
+            <div className="floating-label label-home"><span><FiHome aria-hidden="true" /></span> Home services</div>
+            <div className="floating-label label-digital"><span><FiMonitor aria-hidden="true" /></span> Digital services</div>
+            <div className="floating-label label-local"><span><FiMapPin aria-hidden="true" /></span> Local support</div>
           </div>
         </section>
 

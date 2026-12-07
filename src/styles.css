@@ -78,7 +78,6 @@ img { display: block; max-width: 100%; }
 .hero-lede { max-width: 485px; margin: 22px 0 0; color: #647386; font-size: 15px; line-height: 1.8; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 11px; margin-top: 28px; }
 .venture-promise { display: flex; align-items: center; gap: 10px; margin-top: 26px; color: #718096; font-size: 11px; }
-.venture-promise span { color: var(--red); font-size: 19px; }
 .venture-hero-art { position: relative; display: grid; min-height: 420px; place-items: center; isolation: isolate; }
 .venture-hero-art::before { position: absolute; z-index: -2; inset: 5% 3% 8% 8%; border-radius: 45% 55% 52% 48%; background: #f4f7fa; content: ""; transform: rotate(-7deg); }
 .venture-art-ring { position: absolute; z-index: -1; width: 280px; height: 280px; border: 1px solid #e1e8ef; border-radius: 50%; }
@@ -218,6 +217,9 @@ img { display: block; max-width: 100%; }
 .service-card-kicker { margin: 1px 0 3px !important; color: #8995a4 !important; font-size: 8px !important; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
 .service-card-copy h4 { margin: 0; color: #223851; font-family: Manrope, sans-serif; font-size: 12px; line-height: 1.4; }
 .service-card-copy > p:last-child { margin: 5px 0 0; color: #748295; font-size: 10px; line-height: 1.55; }
+.service-card-copy > p:not(.service-card-kicker):not(.service-card-price) { margin: 5px 0 0; color: #748295; font-size: 10px; line-height: 1.55; }
+.service-card-detail-points { display: grid; gap: 4px; margin: 7px 0 0; padding: 0 0 0 14px; color: #6e7e90; font-size: 9px; line-height: 1.5; }
+.service-card-detail-points li::marker { color: var(--brand-accent); }
 .service-card-action { grid-column: 2; width: fit-content; margin-top: 2px; color: var(--brand-primary); font-size: 9px; font-weight: 700; }
 .service-card-action span { margin-left: 4px; color: var(--brand-accent); }
 .service-card-action:hover { text-decoration: underline; }
@@ -236,7 +238,6 @@ img { display: block; max-width: 100%; }
 .step-card h3 { margin: 19px 0 7px; color: #263c55; font-family: Manrope, sans-serif; font-size: 15px; }
 .step-card p { max-width: 260px; margin: 0; color: #718095; font-size: 11px; line-height: 1.7; }
 .brand-about { display: grid; grid-template-columns: .55fr 1.45fr; gap: 30px; padding-block: 75px; border-top: 1px solid #e7ecf0; }
-.brand-about-label > span { color: var(--brand-accent); font-size: 35px; }
 .brand-about h2 { font-size: 29px; }
 .brand-about > div:last-child > p { max-width: 790px; margin: 13px 0 0; color: #6b7a8c; font-size: 13px; line-height: 1.85; }
 .brand-about-image { width: min(100%, 480px); max-height: 230px; margin-top: 13px; border-radius: 4px; object-fit: cover; }

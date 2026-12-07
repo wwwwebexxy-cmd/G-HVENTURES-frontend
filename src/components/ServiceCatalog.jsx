@@ -1,13 +1,15 @@
 import { FiArrowUpRight, FiChevronDown } from "react-icons/fi";
+import { subcategoryAnchor, subcategoryKey } from "../catalogTree.js";
 import { getCategoryImage, getSubcategoryIcon } from "./serviceVisuals.js";
 
-function whatsappHref(site, service) {
+function whatsappHref(site, service, path) {
   const number = (site.whatsapp_number || "+918111237398").replace(/\D/g, "");
-  const message = service.whatsapp_message || `Hello, I would like to enquire about ${service.title}.`;
+  const location = path.map((item) => item.name).join(" / ");
+  const message = service.whatsapp_message || `Hello, I would like to enquire about ${location}: ${service.title}.`;
   return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 }
 
-function ServiceCard({ site, service, category }) {
+function ServiceCard({ site, service, category, path }) {
   const Icon = getSubcategoryIcon(service.title);
   return (
     <article className="service-card">
@@ -19,38 +21,74 @@ function ServiceCard({ site, service, category }) {
         </div>
       )}
       <div className="service-card-copy">
-        <p className="service-card-kicker">{category.name}</p>
+        <p className="service-card-kicker">{path.map((item) => item.name).join(" / ")}</p>
         <h4>{service.title}</h4>
         {service.description && <p>{service.description}</p>}
+        {service.detail_points && (
+          <ul className="service-card-detail-points">
+            {service.detail_points.split(/\r?\n/).map((point) => point.trim()).filter(Boolean).map((point, index) => <li key={`${service.slug || service.title}-detail-${index}`}>{point}</li>)}
+          </ul>
+        )}
+        {service.price && <p className="service-card-price">From ₹{Number(service.price).toLocaleString("en-IN")}</p>}
       </div>
-      <a className="service-card-action" href={whatsappHref(site, service)} target="_blank" rel="noreferrer">
+      <a className="service-card-action" href={whatsappHref(site, service, path)} target="_blank" rel="noreferrer">
         Enquire on WhatsApp <FiArrowUpRight aria-hidden="true" />
       </a>
     </article>
   );
 }
 
-function SubcategoryGroup({ site, category, subcategory, open, onToggle }) {
-  const id = `subcategory-${category.slug}-${subcategory.slug}`;
+function SubcategoryGroup({ site, category, subcategory, path, openSubcategory, onOpenSubcategory }) {
+  const id = subcategoryAnchor(category.slug, path);
+  const key = subcategoryKey(category.slug, path);
+  const open = openSubcategory.has(key);
   const Icon = getSubcategoryIcon(subcategory.name);
+  const children = subcategory.children || [];
+
   return (
-    <section className={`subcategory-group${open ? " is-open" : ""}`} id={id}>
-      <button className="subcategory-heading" type="button" aria-expanded={open} aria-controls={`services-${id}`} onClick={onToggle}>
+    <section className={`subcategory-group${path.length > 1 ? " is-nested" : ""}${open ? " is-open" : ""}`} id={id}>
+      <button
+        className="subcategory-heading"
+        type="button"
+        aria-expanded={open}
+        aria-controls={`services-${id}`}
+        onClick={() => onOpenSubcategory(key)}
+      >
         {subcategory.image_url ? (
           <img className="subcategory-image" src={subcategory.image_url} alt={subcategory.image_alt || ""} loading="lazy" />
         ) : (
           <span className="subcategory-icon" aria-hidden="true"><Icon /></span>
         )}
         <span className="subcategory-heading-copy">
-          <small>{category.name}</small>
+          <small>{path.length > 1 ? path.slice(0, -1).map((item) => item.name).join(" / ") : category.name}</small>
           <strong>{subcategory.name}</strong>
         </span>
         <FiChevronDown className="subcategory-toggle" aria-hidden="true" />
       </button>
-      <div className="service-grid" id={`services-${id}`} hidden={!open}>
-        {subcategory.services?.length ? subcategory.services.map((service) => (
-          <ServiceCard key={service.slug || service.title} site={site} service={service} category={category} />
-        )) : (
+      <div className="subcategory-content" id={`services-${id}`} hidden={!open}>
+        {subcategory.services?.length > 0 && (
+          <div className="service-grid">
+            {subcategory.services.map((service) => (
+              <ServiceCard key={service.slug || service.title} site={site} service={service} category={category} path={path} />
+            ))}
+          </div>
+        )}
+        {children.length > 0 && (
+          <div className="subcategory-children">
+            {children.map((child) => (
+              <SubcategoryGroup
+                key={child.slug}
+                site={site}
+                category={category}
+                subcategory={child}
+                path={[...path, child]}
+                openSubcategory={openSubcategory}
+                onOpenSubcategory={onOpenSubcategory}
+              />
+            ))}
+          </div>
+        )}
+        {!subcategory.services?.length && !children.length && (
           <p className="empty-services">Service details will be added soon. Contact us to ask about this service.</p>
         )}
       </div>
@@ -97,8 +135,9 @@ export default function ServiceCatalog({ site, openSubcategory, onOpenSubcategor
                     site={site}
                     category={category}
                     subcategory={subcategory}
-                    open={openSubcategory === `${category.slug}:${subcategory.slug}`}
-                    onToggle={() => onOpenSubcategory(openSubcategory === `${category.slug}:${subcategory.slug}` ? null : `${category.slug}:${subcategory.slug}`)}
+                    path={[subcategory]}
+                    openSubcategory={openSubcategory}
+                    onOpenSubcategory={onOpenSubcategory}
                   />
                 ))}
               </div>
