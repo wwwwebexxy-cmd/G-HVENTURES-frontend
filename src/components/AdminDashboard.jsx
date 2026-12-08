@@ -61,7 +61,7 @@ const resources = [
     key: "banners", endpoint: "/admin/banners/", title: "Banners", singular: "banner", icon: FiImage, preview: "image_url",
     description: "Manage homepage slides and category banners.", columns: ["title", "site", "category", "show_on_homepage", "is_active"],
     fields: [
-      ["site", "Website", "relation:sites", true], ["category", "Category (optional)", "relation:categories"],
+      ["site", "Website", "relation:sites", true], ["category", "Category banner (optional)", "relation:categories"],
       ["title", "Banner heading", "text", true], ["body", "Banner text", "textarea"],
       ["image", "Banner image", "image", false, "image_url"], ["image_alt", "Image description", "text"],
       ["button_label", "Button label", "text"], ["button_url", "Button destination", "text"],

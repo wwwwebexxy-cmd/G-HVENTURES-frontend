@@ -13,14 +13,15 @@ import {
   FiTool,
 } from "react-icons/fi";
 import ServiceCatalog from "./ServiceCatalog.jsx";
+import ServiceDetailPage from "./ServiceDetailPage.jsx";
 import { getCategoryImage, getCategoryVisual } from "./serviceVisuals.js";
-import { flattenSubcategories } from "../catalogTree.js";
+import { serviceDetailPath } from "../catalogTree.js";
+import { serviceWhatsAppUrl, whatsappUrl } from "../whatsapp.js";
 
 function WhatsAppLink({ site, className = "button button-primary", children, message }) {
-  const phone = (site.whatsapp_number || "").replace(/\D/g, "");
-  if (!phone) return null;
-  const text = encodeURIComponent(message || `Hello, I would like to know more about ${site.name}.`);
-  return <a className={className} href={`https://wa.me/${phone}?text=${text}`} target="_blank" rel="noreferrer">{children}</a>;
+  const href = whatsappUrl(site, message || `Hello, I would like to know more about ${site.name}.`);
+  if (!href) return null;
+  return <a className={className} href={href} target="_blank" rel="noreferrer">{children}</a>;
 }
 
 function AlexaBanner({ site }) {
@@ -107,50 +108,33 @@ function AlexaBanner({ site }) {
   );
 }
 
-function FeaturedServices({ site, categories = [] }) {
-  const services = categories.flatMap((category) =>
-    flattenSubcategories(category.subcategories).flatMap(({ node, path }) =>
-      (node.services || []).map((service) => ({ category, path, service })),
-    ),
-  );
-  const selected = services.filter(({ service }) => service.is_featured).slice(0, 4);
-  const items = selected.length ? selected : services.slice(0, 4);
-  if (!items.length) return null;
+function HomeServiceCard({ site, category, path, service }) {
+  const detailUrl = serviceDetailPath(site.slug, category.slug, path, service.slug);
+  const enquiryUrl = serviceWhatsAppUrl(site, service, path);
+  const ImageIcon = getCategoryVisual(category).icon;
 
   return (
-    <section className="alexa-featured-services page-container content-section" aria-labelledby="alexa-featured-heading">
-      <div className="section-heading section-heading-split">
-        <div><p className="eyebrow">FEATURED SERVICES</p><h2 id="alexa-featured-heading">Start with a service.</h2></div>
-        <p>Choose a service and tell our team what you need on WhatsApp.</p>
+    <article className="alexa-home-service-card">
+      <a className="alexa-home-service-image" href={detailUrl} aria-label={`View ${service.title} details`}>
+        {service.image_url
+          ? <img src={service.image_url} alt={service.image_alt || service.title} loading="lazy" />
+          : <ImageIcon aria-hidden="true" />}
+      </a>
+      <div className="alexa-home-service-copy">
+        <p className="service-card-kicker">{path.map((node) => node.name).join(" / ")}</p>
+        <h3><a href={detailUrl}>{service.title}</a></h3>
+        {service.description && <p>{service.description}</p>}
+        {service.price && <p className="service-card-price">From ₹{Number(service.price).toLocaleString("en-IN")}</p>}
+        <div className="alexa-home-service-actions">
+          <a className="service-card-detail" href={detailUrl}>View details <FiArrowUpRight aria-hidden="true" /></a>
+          {enquiryUrl && <a className="whatsapp-cta" href={enquiryUrl} target="_blank" rel="noreferrer">Enquire on WhatsApp <FiArrowUpRight aria-hidden="true" /></a>}
+        </div>
       </div>
-      <div className="alexa-featured-grid">
-        {items.map(({ category, path, service }) => {
-          const phone = (site.whatsapp_number || "").replace(/\D/g, "");
-          const message = service.whatsapp_message || `Hello, I would like to enquire about ${service.title}.`;
-          const ImageIcon = getCategoryVisual(category).icon;
-          const image = service.image_url;
-          return (
-            <article className="alexa-featured-card" key={`${category.slug}-${path.map((node) => node.slug).join("-")}-${service.slug}`}>
-              <a className="alexa-featured-image" href={`/${site.slug}/${category.slug}`} aria-label={`View ${category.name} services`}>
-                {image ? <img src={image} alt={service.image_alt || service.title} loading="lazy" /> : <span aria-hidden="true"><ImageIcon /></span>}
-              </a>
-              <div className="alexa-featured-copy">
-                <p className="eyebrow">{category.name}</p>
-                <h3>{service.title}</h3>
-                <p>{service.description || path.map((node) => node.name).join(" / ")}</p>
-                {phone && <a className="text-link" href={`https://wa.me/${phone}?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer">
-                  Enquire on WhatsApp <FiArrowUpRight aria-hidden="true" />
-                </a>}
-              </div>
-            </article>
-          );
-        })}
-      </div>
-    </section>
+    </article>
   );
 }
 
-function CategoryBannerCarousel({ banners }) {
+function CategoryBannerCarousel({ banners, categoryName = "Service", categorySlug, variant = "category" }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const slides = banners || [];
   const selectedIndex = slides.length ? activeIndex % slides.length : 0;
@@ -164,15 +148,15 @@ function CategoryBannerCarousel({ banners }) {
 
   if (!slides.length) return null;
   return (
-    <section className="alexa-category-banners page-container" aria-roledescription="carousel" aria-label="Service banners">
+    <section className={`alexa-category-banners${variant === "home" ? " alexa-category-banners-home" : " page-container"}`} aria-roledescription="carousel" aria-label={`${categoryName} banners`}>
       <div className="alexa-category-banner-photo">
         {slide.image_url && <img src={slide.image_url} alt={slide.image_alt || slide.title} />}
       </div>
       <div className="alexa-category-banner-copy" aria-live="polite">
-        <p className="eyebrow">GH ALEXA SERVICE</p>
+        <p className="eyebrow">GH ALEXA · {categoryName}</p>
         <h2>{slide.title}</h2>
         {slide.body && <p>{slide.body}</p>}
-        <a className="button button-primary" href={slide.button_url || "#catalog"}>{slide.button_label || "Explore services"} <FiArrowUpRight aria-hidden="true" /></a>
+        <a className="button button-primary" href={slide.button_url || (variant === "home" && categorySlug ? `#alexa-category-${categorySlug}` : "#catalog")}>{slide.button_label || "Explore services"} <FiArrowUpRight aria-hidden="true" /></a>
       </div>
       {slides.length > 1 && (
         <div className="alexa-category-banner-controls" aria-label="Choose a service banner">
@@ -180,6 +164,43 @@ function CategoryBannerCarousel({ banners }) {
             <button key={item.id} type="button" aria-label={`Show banner ${index + 1}: ${item.title}`} aria-pressed={index === selectedIndex} onClick={() => setActiveIndex(index)} />
           ))}
         </div>
+      )}
+    </section>
+  );
+}
+
+function HomeSubcategorySection({ site, category, node, path }) {
+  return (
+    <section className="alexa-home-subcategory" aria-labelledby={`home-group-${category.slug}-${path.map((item) => item.slug).join("-")}`}>
+      <div className="alexa-home-subcategory-heading">
+        {node.image_url ? (
+          <img src={node.image_url} alt={node.image_alt || node.name} loading="lazy" />
+        ) : (
+          <span aria-hidden="true">{node.name.slice(0, 1)}</span>
+        )}
+        <div>
+          <p className="service-card-kicker">{path.slice(0, -1).map((item) => item.name).join(" / ") || category.name}</p>
+          <h3 id={`home-group-${category.slug}-${path.map((item) => item.slug).join("-")}`}>{node.name}</h3>
+          {node.description && <p>{node.description}</p>}
+        </div>
+        <a className="service-card-detail" href={`/${site.slug}/${category.slug}#subcategory-${category.slug}-${path.map((item) => item.slug).join("--")}`}>
+          View group <FiArrowUpRight aria-hidden="true" />
+        </a>
+      </div>
+      {node.services?.length > 0 && (
+        <div className="alexa-home-service-grid">
+          {node.services.map((service) => <HomeServiceCard key={service.slug || service.title} site={site} category={category} path={path} service={service} />)}
+        </div>
+      )}
+      {node.children?.length > 0 && (
+        <div className="alexa-home-nested-groups">
+          {node.children.map((child) => (
+            <HomeSubcategorySection key={child.slug} site={site} category={category} node={child} path={[...path, child]} />
+          ))}
+        </div>
+      )}
+      {!node.services?.length && !node.children?.length && (
+        <p className="empty-services">Services in this group will appear here when added in the G&amp;H VENTURES dashboard.</p>
       )}
     </section>
   );
@@ -195,7 +216,7 @@ function AlexaServiceOverview({ categories, site }) {
         <h2 id="alexa-services-heading">Care for every corner of home.</h2>
         <p>Choose a service area, explore the work we do, and speak with our local team.</p>
       </div>
-      <div className="alexa-service-overview-grid">
+      <nav className="alexa-service-overview-grid" aria-label="Alexa service categories">
         {categories.map((category) => {
           const image = getCategoryImage(category);
           const visual = getCategoryVisual(category);
@@ -204,7 +225,7 @@ function AlexaServiceOverview({ categories, site }) {
             <article className="alexa-service-tile" key={category.slug}>
               <a className="alexa-service-tile-main" href={`/${site.slug}/${category.slug}`}>
                 <span className="alexa-service-tile-visual">
-                  {image ? <img className="alexa-service-tile-image" src={image} alt={category.image_alt || visual.alt || ""} loading="lazy" /> : <Icon aria-hidden="true" />}
+                {image ? <img className="alexa-service-tile-image" src={image} alt={category.image_alt || category.name} loading="lazy" /> : <Icon aria-hidden="true" />}
                   <span className="alexa-service-tile-count">{category.subcategories?.length || 0} service groups</span>
                   <span className="alexa-service-tile-arrow"><FiArrowUpRight aria-hidden="true" /></span>
                 </span>
@@ -214,7 +235,7 @@ function AlexaServiceOverview({ categories, site }) {
                 </span>
               </a>
               <div className="alexa-service-subcategory-links" aria-label={`${category.name} services`}>
-                {category.subcategories?.slice(0, 4).map((subcategory) => (
+                  {category.subcategories?.slice(0, 4).map((subcategory) => (
                   <a key={subcategory.slug} href={`/${site.slug}/${category.slug}#subcategory-${category.slug}-${subcategory.slug}`}>
                     {subcategory.name}<FiArrowUpRight aria-hidden="true" />
                   </a>
@@ -226,6 +247,34 @@ function AlexaServiceOverview({ categories, site }) {
                 )}
               </div>
             </article>
+          );
+        })}
+      </nav>
+      <div className="alexa-home-category-sections">
+        {categories.map((category) => {
+          const image = getCategoryImage(category);
+          const visual = getCategoryVisual(category);
+          const Icon = visual.icon;
+          return (
+            <section className="alexa-home-category" id={`alexa-category-${category.slug}`} key={category.slug}>
+              <header className="alexa-home-category-heading">
+                {image ? <img src={image} alt={category.image_alt || category.name} loading="lazy" /> : <span><Icon aria-hidden="true" /></span>}
+                <div>
+                  <p className="eyebrow">GH ALEXA SERVICE AREA</p>
+                  <h2>{category.name}</h2>
+                  {category.description && <p>{category.description}</p>}
+                </div>
+                <a className="service-card-detail" href={`/${site.slug}/${category.slug}`}>Explore all <FiArrowUpRight aria-hidden="true" /></a>
+              </header>
+              <CategoryBannerCarousel banners={category.banners} categoryName={category.name} categorySlug={category.slug} variant="home" />
+              {category.subcategories?.length ? (
+                <div className="alexa-home-subcategory-list">
+                  {category.subcategories.map((node) => (
+                    <HomeSubcategorySection key={node.slug} site={site} category={category} node={node} path={[node]} />
+                  ))}
+                </div>
+              ) : <p className="empty-services">Service groups will appear here when added in the G&amp;H VENTURES dashboard.</p>}
+            </section>
           );
         })}
       </div>
@@ -303,14 +352,15 @@ function AboutBlock({ site }) {
   );
 }
 
-function PartnerBrands({ brands, site }) {
+function PartnerBrands({ brands, site, heading = "Brands we repair.", eyebrow = "APPLIANCE SUPPORT", description = "Ask us about your appliance brand and model." }) {
+  const headingId = `${eyebrow.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-heading`;
   return (
     <section className="repair-brands content-section" aria-labelledby="repair-brands-heading">
       <div className="page-container">
         <div className="section-heading section-heading-center">
-          <p className="eyebrow">APPLIANCE SUPPORT</p>
-          <h2 id="repair-brands-heading">Brands we repair.</h2>
-          <p>Ask us about your appliance brand and model.</p>
+          <p className="eyebrow">{eyebrow}</p>
+          <h2 id={headingId}>{heading}</h2>
+          <p>{description}</p>
         </div>
         {brands?.length ? (
           <div className="partner-brand-list">
@@ -322,8 +372,8 @@ function PartnerBrands({ brands, site }) {
           </div>
         ) : (
           <div className="repair-brand-empty">
-            <p>Tell us your appliance brand and model. Our team will confirm service availability.</p>
-            <WhatsAppLink site={site} className="text-link">Ask about your brand <span aria-hidden="true"><FiArrowUpRight /></span></WhatsAppLink>
+            <p>Brand logos and names added through the G&amp;H VENTURES dashboard will appear here.</p>
+            <WhatsAppLink site={site} className="text-link">Ask our team <span aria-hidden="true"><FiArrowUpRight /></span></WhatsAppLink>
           </div>
         )}
       </div>
@@ -358,12 +408,12 @@ function AlexaCategoryPage({ site, category, openSubcategory, onOpenSubcategory 
           </div>
         </div>
         <div className="alexa-category-hero-photo">
-          {image ? <img src={image} alt={category.image_alt || visual.alt || category.name} /> : <Icon aria-hidden="true" />}
+          {image ? <img src={image} alt={category.image_alt || category.name} /> : <Icon aria-hidden="true" />}
           <div className="alexa-category-photo-note"><span className="alexa-photo-icon"><Icon aria-hidden="true" /></span><span><small>GH ALEXA SERVICE</small><strong>{category.name}</strong></span></div>
         </div>
       </section>
 
-      <CategoryBannerCarousel banners={category.banners} />
+      <CategoryBannerCarousel banners={category.banners} categoryName={category.name} categorySlug={category.slug} />
 
       {category.subcategories?.length > 0 && (
         <section className="alexa-category-shortcuts page-container" aria-label={`Popular ${category.name} service groups`}>
@@ -470,7 +520,11 @@ function FranchiseBlock({ site }) {
   );
 }
 
-export default function BrandSitePage({ site, category = null, openSubcategory, onOpenSubcategory }) {
+export default function BrandSitePage({ site, category = null, serviceRoute = null, openSubcategory, onOpenSubcategory }) {
+  if (serviceRoute) {
+    return <ServiceDetailPage site={site} serviceRoute={serviceRoute} />;
+  }
+
   if (category) {
     return (
       <main className="brand-site-page">
@@ -509,8 +563,8 @@ export default function BrandSitePage({ site, category = null, openSubcategory, 
         </div>
       </div>
       {site.slug === "alexa" && <AlexaServiceOverview categories={site.categories} site={site} />}
-      {site.slug === "alexa" && <FeaturedServices site={site} categories={site.categories} />}
       {site.slug !== "alexa" && <ServiceCatalog site={site} openSubcategory={openSubcategory} onOpenSubcategory={onOpenSubcategory} />}
+      {site.slug === "alexa" && <PartnerBrands site={site} brands={site.partner_brands?.filter((brand) => brand.kind === "service")} heading="Our premium brands." eyebrow="PREMIUM BRANDS" description="Service partners listed by G&H Alexa." />}
       {site.slug === "alexa" && <PartnerBrands site={site} brands={site.partner_brands?.filter((brand) => brand.kind === "repair")} />}
       <HowItWorks site={site} />
       <AboutBlock site={site} />

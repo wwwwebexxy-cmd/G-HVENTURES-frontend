@@ -1,20 +1,14 @@
 import { FiArrowUpRight, FiChevronDown } from "react-icons/fi";
-import { subcategoryAnchor, subcategoryKey } from "../catalogTree.js";
+import { serviceDetailPath, subcategoryAnchor, subcategoryKey } from "../catalogTree.js";
 import { getCategoryImage, getSubcategoryIcon } from "./serviceVisuals.js";
-
-function whatsappHref(site, service, path) {
-  const number = (site.whatsapp_number || "").replace(/\D/g, "");
-  if (!number) return null;
-  const location = path.map((item) => item.name).join(" / ");
-  const message = service.whatsapp_message || `Hello, I would like to enquire about ${location}: ${service.title}.`;
-  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
-}
+import { serviceWhatsAppUrl } from "../whatsapp.js";
 
 function ServiceCard({ site, service, category, path }) {
   const Icon = getSubcategoryIcon(service.title);
   const image = service.image_url;
   const imageAlt = service.image_alt || service.title;
-  const enquiryUrl = whatsappHref(site, service, path);
+  const enquiryUrl = serviceWhatsAppUrl(site, service, path);
+  const detailUrl = site.slug === "alexa" ? serviceDetailPath(site.slug, category.slug, path, service.slug) : null;
   return (
     <article className="service-card">
       {image ? (
@@ -26,7 +20,7 @@ function ServiceCard({ site, service, category, path }) {
       )}
       <div className="service-card-copy">
         <p className="service-card-kicker">{path.map((item) => item.name).join(" / ")}</p>
-        <h4>{service.title}</h4>
+        <h4>{detailUrl ? <a className="service-card-title-link" href={detailUrl}>{service.title}<FiArrowUpRight aria-hidden="true" /></a> : service.title}</h4>
         {service.description && <p>{service.description}</p>}
         {service.detail_points && (
           <ul className="service-card-detail-points">
@@ -35,7 +29,8 @@ function ServiceCard({ site, service, category, path }) {
         )}
         {service.price && <p className="service-card-price">From ₹{Number(service.price).toLocaleString("en-IN")}</p>}
       </div>
-      {enquiryUrl && <a className="service-card-action" href={enquiryUrl} target="_blank" rel="noreferrer">
+      {detailUrl && <a className="service-card-detail" href={detailUrl}>View service details <FiArrowUpRight aria-hidden="true" /></a>}
+      {enquiryUrl && <a className="service-card-action whatsapp-cta" href={enquiryUrl} target="_blank" rel="noreferrer">
         Enquire on WhatsApp <FiArrowUpRight aria-hidden="true" />
       </a>}
     </article>

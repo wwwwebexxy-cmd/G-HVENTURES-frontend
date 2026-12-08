@@ -6,16 +6,20 @@ import SiteHeader from "./components/SiteHeader.jsx";
 import SiteFooter from "./components/SiteFooter.jsx";
 import VentureHome from "./components/VentureHome.jsx";
 import AdminDashboard from "./components/AdminDashboard.jsx";
-import { findSubcategoryPath, subcategoryKey } from "./catalogTree.js";
+import { findServiceRoute, findSubcategoryPath, subcategoryKey } from "./catalogTree.js";
 
 function getRouteState() {
   const segments = window.location.pathname.split("/").filter(Boolean);
   const slug = ["alexa", "bharat"].includes(segments[0]) ? segments[0] : null;
-  return { slug, categorySlug: slug ? segments[1] || null : null };
+  return {
+    slug,
+    categorySlug: slug ? segments[1] || null : null,
+    serviceSegments: slug ? segments.slice(2) : [],
+  };
 }
 
 function PublicApp() {
-  const { slug, categorySlug } = getRouteState();
+  const { slug, categorySlug, serviceSegments } = getRouteState();
   const [site, setSite] = useState(null);
   const [brandSites, setBrandSites] = useState({});
   const [isLoading, setIsLoading] = useState(true);
@@ -47,8 +51,11 @@ function PublicApp() {
         setSite(content);
         setHasLoadError(false);
         const selectedCategory = content.categories?.find((item) => item.slug === categorySlug);
-        document.title = selectedCategory
-          ? `${selectedCategory.name} | ${content.name}`
+        const selectedService = findServiceRoute(selectedCategory, serviceSegments)?.service;
+        document.title = selectedService
+          ? `${selectedService.title} | ${selectedCategory.name} | ${content.name}`
+          : selectedCategory
+            ? `${selectedCategory.name} | ${content.name}`
           : slug
             ? `${content.name} | G&H VENTURES`
             : "G&H VENTURES | Everyday services, brought together";
@@ -99,6 +106,9 @@ function PublicApp() {
 
   if (!slug) return <VentureHome site={site} brandSites={brandSites} />;
 
+  const activeCategory = site.categories?.find((item) => item.slug === categorySlug) || null;
+  const serviceRoute = slug === "alexa" ? findServiceRoute(activeCategory, serviceSegments) : null;
+
   return (
     <div className={`app-shell brand-${slug}`} style={{ "--brand-primary": site.primary_color, "--brand-accent": site.accent_color }}>
       <SiteHeader
@@ -117,7 +127,8 @@ function PublicApp() {
       />
       <BrandSitePage
         site={site}
-        category={site.categories?.find((item) => item.slug === categorySlug) || null}
+        category={activeCategory}
+        serviceRoute={serviceRoute}
         openSubcategory={openSubcategory}
         onOpenSubcategory={toggleSubcategory}
       />

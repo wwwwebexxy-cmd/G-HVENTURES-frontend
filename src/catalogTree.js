@@ -28,3 +28,26 @@ export function flattenSubcategories(nodes, ancestors = []) {
     return [{ node, path }, ...flattenSubcategories(node.children, path)];
   });
 }
+
+export function serviceDetailPath(siteSlug, categorySlug, path, serviceSlug) {
+  return `/${[siteSlug, categorySlug, ...path.map((node) => node.slug), serviceSlug].join("/")}`;
+}
+
+export function findServiceRoute(category, segments = []) {
+  if (!category || segments.length < 2) return null;
+
+  const serviceSlug = segments.at(-1);
+  const groupSlugs = segments.slice(0, -1);
+  const path = [];
+  let siblings = category.subcategories || [];
+
+  for (const slug of groupSlugs) {
+    const node = siblings.find((candidate) => candidate.slug === slug);
+    if (!node) return null;
+    path.push(node);
+    siblings = node.children || [];
+  }
+
+  const service = path.at(-1)?.services?.find((item) => item.slug === serviceSlug);
+  return service ? { category, path, service } : null;
+}
