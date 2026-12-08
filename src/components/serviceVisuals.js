@@ -13,40 +13,34 @@ import {
 const categoryVisuals = {
   appliance: {
     icon: FiWind,
-    image: "/images/generated/alexa/appliance-care.webp",
     alt: "A technician servicing an outdoor air conditioning unit",
   },
   beauty: {
     icon: FiScissors,
-    image: "/images/generated/alexa/beauty-care.webp",
     alt: "A beautician providing a facial treatment",
   },
   home: {
     icon: FiHome,
-    image: "/images/generated/alexa/home-care.webp",
     alt: "A professional cleaning a sofa at home",
   },
   handyman: {
     icon: FiTool,
-    image: "/images/generated/alexa/handyman.webp",
     alt: "A technician installing a pendant light",
   },
   digital: {
     icon: FiMonitor,
-    image: "/images/generated/bharat/digital-services.webp",
     alt: "A local digital service professional helping a customer with an online form",
   },
   point: {
     icon: FiBox,
-    image: "/images/generated/bharat/digital-point.webp",
     alt: "A welcoming neighborhood digital service counter",
   },
-  business: { icon: FiMonitor, image: "/images/generated/bharat/business-tax.webp", alt: "A business owner speaking with a local services advisor" },
-  loans: { icon: FiBox, image: "/images/generated/bharat/loans.webp", alt: "A customer reviewing a business plan with a financial advisor" },
-  recharge: { icon: FiMonitor, image: "/images/generated/bharat/recharge.webp", alt: "A customer receiving help with a mobile payment" },
-  travel: { icon: FiBox, image: "/images/generated/bharat/travel.webp", alt: "A couple planning a trip with a local travel advisor" },
-  banking: { icon: FiMonitor, image: "/images/generated/bharat/banking.webp", alt: "A customer using a neighborhood banking service" },
-  education: { icon: FiBox, image: "/images/generated/bharat/education.webp", alt: "A tutor helping a student study at home" },
+  business: { icon: FiMonitor },
+  loans: { icon: FiBox },
+  recharge: { icon: FiMonitor },
+  travel: { icon: FiBox },
+  banking: { icon: FiMonitor },
+  education: { icon: FiBox },
 };
 
 export function getCategoryVisual(category) {
@@ -54,7 +48,7 @@ export function getCategoryVisual(category) {
 }
 
 export function getCategoryImage(category) {
-  return category?.image_url || getCategoryVisual(category).image || null;
+  return category?.image_url || null;
 }
 
 export function getSubcategoryIcon(name = "") {

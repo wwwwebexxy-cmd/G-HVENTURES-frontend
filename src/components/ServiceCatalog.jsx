@@ -1,9 +1,10 @@
 import { FiArrowUpRight, FiChevronDown } from "react-icons/fi";
 import { subcategoryAnchor, subcategoryKey } from "../catalogTree.js";
-import { getCategoryImage, getCategoryVisual, getSubcategoryIcon } from "./serviceVisuals.js";
+import { getCategoryImage, getSubcategoryIcon } from "./serviceVisuals.js";
 
 function whatsappHref(site, service, path) {
-  const number = (site.whatsapp_number || "+918111237398").replace(/\D/g, "");
+  const number = (site.whatsapp_number || "").replace(/\D/g, "");
+  if (!number) return null;
   const location = path.map((item) => item.name).join(" / ");
   const message = service.whatsapp_message || `Hello, I would like to enquire about ${location}: ${service.title}.`;
   return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
@@ -11,10 +12,9 @@ function whatsappHref(site, service, path) {
 
 function ServiceCard({ site, service, category, path }) {
   const Icon = getSubcategoryIcon(service.title);
-  const image = service.image_url || [...path].reverse().find((node) => node.image_url)?.image_url || getCategoryImage(category);
-  const imageAlt = service.image_alt || (service.image_url
-    ? service.title
-    : [...path].reverse().find((node) => node.image_alt)?.image_alt || getCategoryVisual(category).alt || service.title);
+  const image = service.image_url;
+  const imageAlt = service.image_alt || service.title;
+  const enquiryUrl = whatsappHref(site, service, path);
   return (
     <article className="service-card">
       {image ? (
@@ -35,9 +35,9 @@ function ServiceCard({ site, service, category, path }) {
         )}
         {service.price && <p className="service-card-price">From ₹{Number(service.price).toLocaleString("en-IN")}</p>}
       </div>
-      <a className="service-card-action" href={whatsappHref(site, service, path)} target="_blank" rel="noreferrer">
+      {enquiryUrl && <a className="service-card-action" href={enquiryUrl} target="_blank" rel="noreferrer">
         Enquire on WhatsApp <FiArrowUpRight aria-hidden="true" />
-      </a>
+      </a>}
     </article>
   );
 }
@@ -58,8 +58,8 @@ function SubcategoryGroup({ site, category, subcategory, path, openSubcategory, 
         aria-controls={`services-${id}`}
         onClick={() => onOpenSubcategory(key)}
       >
-        {subcategory.image_url || getCategoryImage(category) ? (
-          <img className="subcategory-image" src={subcategory.image_url || getCategoryImage(category)} alt={subcategory.image_alt || ""} loading="lazy" />
+        {subcategory.image_url ? (
+          <img className="subcategory-image" src={subcategory.image_url} alt={subcategory.image_alt || subcategory.name} loading="lazy" />
         ) : (
           <span className="subcategory-icon" aria-hidden="true"><Icon /></span>
         )}

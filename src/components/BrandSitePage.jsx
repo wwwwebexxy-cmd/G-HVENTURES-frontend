@@ -16,13 +16,9 @@ import ServiceCatalog from "./ServiceCatalog.jsx";
 import { getCategoryImage, getCategoryVisual } from "./serviceVisuals.js";
 import { flattenSubcategories } from "../catalogTree.js";
 
-const brandLogo = {
-  alexa: "/brands/alexa.png",
-  bharat: "/brands/bharat.png",
-};
-
 function WhatsAppLink({ site, className = "button button-primary", children, message }) {
-  const phone = (site.whatsapp_number || "+918111237398").replace(/\D/g, "");
+  const phone = (site.whatsapp_number || "").replace(/\D/g, "");
+  if (!phone) return null;
   const text = encodeURIComponent(message || `Hello, I would like to know more about ${site.name}.`);
   return <a className={className} href={`https://wa.me/${phone}?text=${text}`} target="_blank" rel="noreferrer">{children}</a>;
 }
@@ -51,8 +47,7 @@ function AlexaBanner({ site }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const selectedIndex = activeIndex % slides.length;
   const slide = slides[selectedIndex];
-  const slideCategory = site.categories?.find((category) => category.slug === slide.category_slug || slide.id.includes(category.slug));
-  const image = slide.image_url || getCategoryImage(slideCategory || site.categories?.[0]);
+  const image = slide.image_url;
 
   useEffect(() => {
     if (slides.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
@@ -74,7 +69,7 @@ function AlexaBanner({ site }) {
       </div>
       <div className="alexa-banner-visual">
         {image ? (
-          <img className="alexa-banner-image" src={image} alt={slide.image_alt || (slide.image_url ? slide.title : getCategoryVisual(slideCategory || site.categories?.[0]).alt)} />
+          <img className="alexa-banner-image" src={image} alt={slide.image_alt || slide.title} />
         ) : (
           <HeroArtwork site={{ ...site, hero_image_url: null }} />
         )}
@@ -130,22 +125,22 @@ function FeaturedServices({ site, categories = [] }) {
       </div>
       <div className="alexa-featured-grid">
         {items.map(({ category, path, service }) => {
-          const phone = (site.whatsapp_number || "+918111237398").replace(/\D/g, "");
+          const phone = (site.whatsapp_number || "").replace(/\D/g, "");
           const message = service.whatsapp_message || `Hello, I would like to enquire about ${service.title}.`;
           const ImageIcon = getCategoryVisual(category).icon;
-          const image = service.image_url || path.at(-1)?.image_url || getCategoryImage(category);
+          const image = service.image_url;
           return (
             <article className="alexa-featured-card" key={`${category.slug}-${path.map((node) => node.slug).join("-")}-${service.slug}`}>
               <a className="alexa-featured-image" href={`/${site.slug}/${category.slug}`} aria-label={`View ${category.name} services`}>
-                {image ? <img src={image} alt={service.image_alt || path.at(-1)?.image_alt || category.image_alt || ""} loading="lazy" /> : <span aria-hidden="true"><ImageIcon /></span>}
+                {image ? <img src={image} alt={service.image_alt || service.title} loading="lazy" /> : <span aria-hidden="true"><ImageIcon /></span>}
               </a>
               <div className="alexa-featured-copy">
                 <p className="eyebrow">{category.name}</p>
                 <h3>{service.title}</h3>
                 <p>{service.description || path.map((node) => node.name).join(" / ")}</p>
-                <a className="text-link" href={`https://wa.me/${phone}?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer">
+                {phone && <a className="text-link" href={`https://wa.me/${phone}?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer">
                   Enquire on WhatsApp <FiArrowUpRight aria-hidden="true" />
-                </a>
+                </a>}
               </div>
             </article>
           );
@@ -155,7 +150,7 @@ function FeaturedServices({ site, categories = [] }) {
   );
 }
 
-function CategoryBannerCarousel({ banners, fallbackImage, fallbackAlt }) {
+function CategoryBannerCarousel({ banners }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const slides = banners || [];
   const selectedIndex = slides.length ? activeIndex % slides.length : 0;
@@ -171,7 +166,7 @@ function CategoryBannerCarousel({ banners, fallbackImage, fallbackAlt }) {
   return (
     <section className="alexa-category-banners page-container" aria-roledescription="carousel" aria-label="Service banners">
       <div className="alexa-category-banner-photo">
-        {(slide.image_url || fallbackImage) && <img src={slide.image_url || fallbackImage} alt={slide.image_alt || fallbackAlt || slide.title} />}
+        {slide.image_url && <img src={slide.image_url} alt={slide.image_alt || slide.title} />}
       </div>
       <div className="alexa-category-banner-copy" aria-live="polite">
         <p className="eyebrow">GH ALEXA SERVICE</p>
@@ -248,7 +243,7 @@ function HeroArtwork({ site }) {
       <div className="artwork-disc disc-one" />
       <div className="artwork-disc disc-two" />
       <div className="artwork-brand-card">
-        <img src={site.logo_url || brandLogo[site.slug]} alt="" />
+        {site.logo_url ? <img src={site.logo_url} alt="" /> : <strong>{site.name}</strong>}
         <span>{site.slug === "alexa" ? "DOORSTEP CARE" : "DIGITAL HELP, MADE SIMPLE"}</span>
       </div>
       {site.slug === "alexa" ? (
@@ -368,7 +363,7 @@ function AlexaCategoryPage({ site, category, openSubcategory, onOpenSubcategory 
         </div>
       </section>
 
-      <CategoryBannerCarousel banners={category.banners} fallbackImage={image} fallbackAlt={category.image_alt || visual.alt} />
+      <CategoryBannerCarousel banners={category.banners} />
 
       {category.subcategories?.length > 0 && (
         <section className="alexa-category-shortcuts page-container" aria-label={`Popular ${category.name} service groups`}>
@@ -476,7 +471,6 @@ function FranchiseBlock({ site }) {
 }
 
 export default function BrandSitePage({ site, category = null, openSubcategory, onOpenSubcategory }) {
-  const logo = brandLogo[site.slug];
   if (category) {
     return (
       <main className="brand-site-page">
@@ -495,7 +489,7 @@ export default function BrandSitePage({ site, category = null, openSubcategory, 
         <section className="brand-hero page-container">
           <div className="brand-hero-copy">
             <p className="eyebrow"><span className="eyebrow-dot" /> {site.tagline || site.name}</p>
-            <img className="brand-hero-logo" src={site.logo_url || logo} alt={site.logo_alt || site.name} />
+            {site.logo_url && <img className="brand-hero-logo" src={site.logo_url} alt={site.logo_alt || site.name} />}
             <h1>{site.hero_title}</h1>
             <p className="hero-lede">{site.hero_copy}</p>
             <div className="hero-actions">

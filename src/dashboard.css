@@ -2,7 +2,8 @@
 .dashboard-app button, .dashboard-login-page button { font: inherit; }
 .dashboard-sidebar { position: sticky; top: 0; display: flex; width: 252px; height: 100vh; flex: 0 0 252px; flex-direction: column; padding: 24px 16px 17px; color: #fff; background: #142b47; }
 .dashboard-side-brand { display: flex; min-height: 60px; align-items: center; gap: 10px; padding: 0 5px 22px; border-bottom: 1px solid rgba(255,255,255,.12); }
-.dashboard-side-brand img { width: 47px; height: 47px; object-fit: contain; border-radius: 4px; background: #fff; }
+.dashboard-side-logo, .dashboard-side-logo-placeholder { display: grid; width: 47px; height: 47px; place-items: center; object-fit: contain; border-radius: 4px; background: #fff; }
+.dashboard-side-logo-placeholder { color: #71849a; }
 .dashboard-side-brand > span { display: grid; gap: 5px; }
 .dashboard-side-brand strong { font-size: 11px; letter-spacing: .09em; }
 .dashboard-side-brand small { color: #a7bad1; font-size: 8px; font-weight: 700; letter-spacing: .15em; }
@@ -115,8 +116,12 @@
 .dashboard-viewer { display: flex; width: min(720px, 100%); height: 100%; flex-direction: column; overflow: auto; padding: 25px clamp(20px, 4vw, 38px); background: #fff; box-shadow: -12px 0 40px rgba(12,25,42,.12); }
 .dashboard-viewer-content { overflow: auto; padding: 22px 0; }
 .dashboard-view-image { margin: 0 0 18px; }
-.dashboard-view-image img { width: 100%; max-height: 300px; border: 1px solid #e6ebf0; border-radius: 4px; background: #f7f9fb; object-fit: contain; }
+.dashboard-view-image-preview, .dashboard-view-image-placeholder { display: grid; width: 100%; min-height: 190px; max-height: 300px; place-items: center; border: 1px solid #e6ebf0; border-radius: 4px; background: #f7f9fb; }
+.dashboard-view-image-preview { object-fit: contain; }
+.dashboard-view-image-placeholder { align-content: center; gap: 8px; color: #8795a5; font-size: 20px; }
+.dashboard-view-image-placeholder small { font-size: 10px; }
 .dashboard-view-image figcaption { margin-top: 6px; color: #7e8c9c; font-size: 9px; }
+.dashboard-view-image > a { display: inline-block; margin-top: 6px; color: var(--dash-navy); font-size: 9px; }
 .dashboard-view-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 0; }
 .dashboard-view-fields > div { min-width: 0; padding: 11px 12px; border: 1px solid #edf0f3; border-radius: 3px; background: #fcfcfd; }
 .dashboard-view-fields > div.is-wide { grid-column: 1 / -1; }
@@ -126,7 +131,8 @@
 .dashboard-login-page { display: grid; min-height: 100vh; place-items: center; padding: 24px; color: var(--dash-ink); background: radial-gradient(circle at 75% 20%, #fff0ee 0, transparent 27%), #f3f6f9; font-family: "DM Sans", "Segoe UI", sans-serif; }
 .dashboard-login-card { width: min(420px, 100%); padding: 32px; border: 1px solid #e3e9ef; border-radius: 5px; background: #fff; box-shadow: 0 18px 55px rgba(29,51,75,.09); }
 .dashboard-login-brand { display: inline-flex; margin-bottom: 23px; }
-.dashboard-login-brand img { width: 152px; height: 52px; object-fit: contain; object-position: left center; }
+.dashboard-login-logo { width: 152px; height: 52px; object-fit: contain; object-position: left center; }
+.dashboard-login-brand > strong { color: #20374f; font-family: Manrope, sans-serif; font-size: 15px; letter-spacing: .06em; }
 .dashboard-login-icon { display: grid; width: 41px; height: 41px; place-items: center; border-radius: 50%; color: var(--dash-navy); background: #eef3f8; font-size: 17px; }
 .dashboard-login-card > .dashboard-eyebrow { margin-top: 20px; }
 .dashboard-login-card h1 { margin: 0; color: #20374f; font-family: Manrope, sans-serif; font-size: 25px; letter-spacing: -.04em; }
@@ -149,7 +155,7 @@
   .dashboard-app { display: block; }
   .dashboard-sidebar { position: relative; width: 100%; height: auto; padding: 10px 13px 0; }
   .dashboard-side-brand { min-height: 49px; padding: 0 2px 10px; }
-  .dashboard-side-brand img { width: 37px; height: 37px; }
+  .dashboard-side-logo, .dashboard-side-logo-placeholder { width: 37px; height: 37px; }
   .dashboard-side-label, .dashboard-sidebar-footer { display: none; }
   .dashboard-side-nav { display: flex; overflow-x: auto; gap: 4px; padding: 8px 0 9px; scrollbar-width: thin; }
   .dashboard-side-nav button { min-height: 34px; flex: 0 0 auto; gap: 7px; padding: 0 9px; font-size: 9px; white-space: nowrap; }

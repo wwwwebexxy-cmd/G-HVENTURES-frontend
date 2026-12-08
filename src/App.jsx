@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { fetchSites } from "./api.js";
-import { previewSites } from "./previewData.js";
 import BrandSitePage from "./components/BrandSitePage.jsx";
 import FloatingContact from "./components/FloatingContact.jsx";
 import SiteHeader from "./components/SiteHeader.jsx";
@@ -17,8 +16,9 @@ function getRouteState() {
 
 function PublicApp() {
   const { slug, categorySlug } = getRouteState();
-  const [site, setSite] = useState(slug ? previewSites[slug] : previewSites["gh-ventures"]);
-  const [brandSites, setBrandSites] = useState(previewSites);
+  const [site, setSite] = useState(null);
+  const [brandSites, setBrandSites] = useState({});
+  const [isLoading, setIsLoading] = useState(true);
   const [hasLoadError, setHasLoadError] = useState(false);
   const [openSubcategory, setOpenSubcategory] = useState(() => new Set());
   const [routeHash, setRouteHash] = useState(window.location.hash);
@@ -54,13 +54,17 @@ function PublicApp() {
             : "G&H VENTURES | Everyday services, brought together";
       })
       .catch(() => {
-        if (!import.meta.env.DEV && !controller.signal.aborted) setHasLoadError(true);
+        if (!controller.signal.aborted) setHasLoadError(true);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setIsLoading(false);
       });
 
     return () => controller.abort();
   }, [slug]);
 
   useEffect(() => {
+    if (!site) return;
     const hash = routeHash.slice(1);
     const selectedCategory = categorySlug
       ? site.categories?.find((item) => item.slug === categorySlug)
@@ -87,6 +91,10 @@ function PublicApp() {
         <a className="button button-primary" href="/">Return to G&amp;H VENTURES</a>
       </main>
     );
+  }
+
+  if (isLoading || !site) {
+    return <main className="public-content-loading" role="status"><span />Loading website content…</main>;
   }
 
   if (!slug) return <VentureHome site={site} brandSites={brandSites} />;

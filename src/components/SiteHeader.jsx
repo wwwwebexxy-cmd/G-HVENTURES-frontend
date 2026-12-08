@@ -3,12 +3,8 @@ import { FiArrowUpRight, FiChevronDown, FiMenu, FiX } from "react-icons/fi";
 import { subcategoryAnchor, subcategoryKey } from "../catalogTree.js";
 import { getCategoryImage, getCategoryVisual } from "./serviceVisuals.js";
 
-const brands = [
-  { slug: "alexa", label: "GH Alexa", logo: "/brands/alexa.png", alt: "GH Alexa Home Appliances" },
-  { slug: "bharat", label: "Bharat Digital Point", logo: "/brands/bharat.png", alt: "GH Bharat Digital Point" },
-];
-
 export function BrandSelector({ activeBrand, brandSites = {} }) {
+  const brands = [brandSites.alexa, brandSites.bharat].filter(Boolean);
   return (
     <nav className="brand-selector" aria-label="G&H VENTURES brands">
       {brands.map((brand) => (
@@ -17,12 +13,9 @@ export function BrandSelector({ activeBrand, brandSites = {} }) {
           href={`/${brand.slug}`}
           key={brand.slug}
           aria-current={activeBrand === brand.slug ? "page" : undefined}
-          aria-label={`Open ${brand.label}`}
+          aria-label={`Open ${brand.name}`}
         >
-          <img
-            src={brandSites[brand.slug]?.logo_url || brand.logo}
-            alt={brandSites[brand.slug]?.logo_alt || brand.alt}
-          />
+          {brand.logo_url ? <img src={brand.logo_url} alt={brand.logo_alt || brand.name} /> : <span>{brand.name}</span>}
         </a>
       ))}
     </nav>
@@ -58,7 +51,8 @@ export default function SiteHeader({ activeBrand = null, activeCategorySlug = nu
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [expandedCategory, setExpandedCategory] = useState(null);
   const homeHref = activeBrand ? `/${activeBrand}` : "/";
-  const ventureLogo = brandSites?.["gh-ventures"]?.logo_url || "/brands/gh-ventures.png";
+  const ventureSite = brandSites?.["gh-ventures"];
+  const ventureLogo = ventureSite?.logo_url || (site?.slug === "gh-ventures" ? site.logo_url : null);
 
   useEffect(() => {
     setMobileMenuOpen(false);
@@ -77,7 +71,7 @@ export default function SiteHeader({ activeBrand = null, activeCategorySlug = nu
     <header className={`site-header${activeBrand ? " has-category-nav" : ""}`}>
       <div className="header-main page-container">
         <a className="venture-mark" href="/" aria-label="G&H VENTURES home">
-          <img src={ventureLogo} alt="" />
+          {ventureLogo && <img src={ventureLogo} alt="" />}
           <span>
             <strong>G&amp;H VENTURES</strong>
             <small>Everyday services, brought together</small>

@@ -4,7 +4,7 @@ import {
   FiEye, FiImage, FiLayers, FiLogOut, FiPlus, FiSave, FiSettings, FiShield,
   FiTrash2, FiUploadCloud, FiX,
 } from "react-icons/fi";
-import { adminRequest, refreshAdminCsrf } from "../api.js";
+import { adminRequest, fetchSites, refreshAdminCsrf } from "../api.js";
 import "../dashboard.css";
 
 const DASHBOARD_PATH = "/gh-ventures/dashboard/";
@@ -182,11 +182,37 @@ async function optimizeImageUpload(file) {
   return new File([blob], `${baseName}.webp`, { type: "image/webp", lastModified: Date.now() });
 }
 
+function DashboardImage({ src, alt, className, placeholderClassName, showMessage = false, loading = "lazy" }) {
+  const [failedSource, setFailedSource] = useState(null);
+  const failed = Boolean(src && failedSource === src);
+
+  if (!src || failed) {
+    const message = src ? "Stored image could not be loaded" : "No image saved for this record";
+    return (
+      <span className={placeholderClassName} role="status" aria-label={message} title={message}>
+        <FiImage aria-hidden="true" />
+        {showMessage && <small>{message}</small>}
+      </span>
+    );
+  }
+
+  return <img className={className} src={src} alt={alt || ""} loading={loading} onError={() => setFailedSource(src)} />;
+}
+
 function DashboardLogin({ onAuthenticated }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [ventureLogo, setVentureLogo] = useState(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchSites(controller.signal)
+      .then((sites) => setVentureLogo(sites.find((site) => site.slug === "gh-ventures")?.logo_url || null))
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
 
   async function submit(event) {
     event.preventDefault();
@@ -212,7 +238,7 @@ function DashboardLogin({ onAuthenticated }) {
     <main className="dashboard-login-page">
       <div className="dashboard-login-card">
         <a className="dashboard-login-brand" href="/" aria-label="G&H Ventures home">
-          <img src="/brands/gh-ventures.png" alt="G&H Ventures" />
+          {ventureLogo ? <DashboardImage src={ventureLogo} alt="G&H Ventures" className="dashboard-login-logo" loading="eager" /> : <strong>G&amp;H VENTURES</strong>}
         </a>
         <span className="dashboard-login-icon"><FiShield /></span>
         <p className="dashboard-eyebrow">PRIVATE ADMIN ACCESS</p>
@@ -241,7 +267,21 @@ function RecordViewer({ resource, item, data, onClose }) {
         <div className="dashboard-viewer-content">
           {resource.fields.filter(([, , type]) => type === "image").map(([name, label, , , previewKey]) => {
             const imageUrl = item[previewKey || "image_url"] || (name === "logo" ? item.logo_url : name === "hero_image" ? item.hero_image_url : null);
-            return imageUrl ? <figure className="dashboard-view-image" key={name}><img src={imageUrl} alt={item.image_alt || item.logo_alt || item.title || item.name || label} /><figcaption>{label}</figcaption></figure> : null;
+            const imageAlt = item[`${name}_alt`] || item.logo_alt || item.title || item.name || label;
+            return (
+              <figure className="dashboard-view-image" key={name}>
+                <DashboardImage
+                  src={imageUrl}
+                  alt={imageAlt}
+                  className="dashboard-view-image-preview"
+                  placeholderClassName="dashboard-view-image-placeholder"
+                  showMessage
+                  loading="eager"
+                />
+                <figcaption>{label}</figcaption>
+                {imageUrl && <a href={imageUrl} target="_blank" rel="noreferrer">Open original image</a>}
+              </figure>
+            );
           })}
           <dl className="dashboard-view-fields">
             {resource.fields.filter(([, , type]) => type !== "image").map(([name, label, type]) => (
@@ -508,7 +548,16 @@ export default function AdminDashboard() {
   return (
     <main className="dashboard-app">
       <aside className="dashboard-sidebar">
-        <a className="dashboard-side-brand" href="/" aria-label="G&H Ventures home"><img src="/brands/gh-ventures.png" alt="G&H Ventures" /><span><strong>G&amp;H VENTURES</strong><small>CONTENT DASHBOARD</small></span></a>
+        <a className="dashboard-side-brand" href="/" aria-label="G&H Ventures home">
+          <DashboardImage
+            src={data.sites?.find((site) => site.slug === "gh-ventures")?.logo_url}
+            alt="G&H Ventures"
+            className="dashboard-side-logo"
+            placeholderClassName="dashboard-side-logo-placeholder"
+            loading="eager"
+          />
+          <span><strong>G&amp;H VENTURES</strong><small>CONTENT DASHBOARD</small></span>
+        </a>
         <div className="dashboard-side-label">WORKSPACE</div>
         <nav className="dashboard-side-nav" aria-label="Dashboard sections">
           {navItems.map(({ key, label, icon: Icon }) => <button type="button" key={key} className={currentPage === key ? "is-active" : ""} onClick={() => { setCurrentPage(key); setSearchText(""); }}><Icon /><span>{label}</span>{currentPage === key && <FiChevronRight className="dashboard-nav-chevron" />}</button>)}
@@ -526,7 +575,23 @@ export default function AdminDashboard() {
                 <div className="dashboard-table-toolbar"><div><strong>{data[resource.key]?.length ?? 0} {resource.key === "banners" ? "banners" : "records"}</strong><span>{searchText ? `Showing ${visibleItems.length} matching records.` : `All ${resource.title.toLowerCase()} are listed below.`}</span></div><label className="dashboard-table-search"><span>Filter records</span><input type="search" placeholder="Search this list…" value={searchText} onChange={(event) => setSearchText(event.target.value)} /></label></div>
                 {loadingData ? <div className="dashboard-empty"><span />Loading records…</div> : visibleItems.length ? (
                   <div className="dashboard-table-scroll"><table><thead><tr>{resource.preview && <th>Image</th>}{resource.columns.map((column) => <th key={column}>{column.replaceAll("_", " ")}</th>)}<th className="dashboard-actions-heading">Actions</th></tr></thead><tbody>
-                    {visibleItems.map((item) => <tr key={item.id}>{resource.preview && <td>{(item[resource.preview] || (resource.key === "sites" ? item.hero_image_url : null)) ? <a href={item[resource.preview] || item.hero_image_url} target="_blank" rel="noreferrer"><img className="dashboard-record-thumbnail" src={item[resource.preview] || item.hero_image_url} alt={item.image_alt || item.logo_alt || item.title || item.name || "Uploaded image"} loading="lazy" /></a> : <span className="dashboard-no-thumbnail"><FiImage /></span>}</td>}{resource.columns.map((column) => <td key={column}>{typeof item[column] === "boolean" ? <span className={`dashboard-status${item[column] ? " is-live" : ""}`}><i />{getCellValue(column, item, data)}</span> : <span className={column === "name" || column === "title" ? "dashboard-cell-strong" : ""}>{getCellValue(column, item, data)}</span>}</td>)}<td><div className="dashboard-row-actions"><button type="button" onClick={() => setViewer({ resource, item })}><FiEye /> View</button>{resource.key !== "sites" && <><button type="button" onClick={() => setEditor({ resource, item })}><FiSettings /> Edit</button><button className="is-delete" type="button" onClick={() => deleteItem(item)} disabled={busyDelete === item.id} aria-label={`Delete ${item.name || item.title || "record"}`}><FiTrash2 /></button></>}</div></td></tr>)}
+                    {visibleItems.map((item) => {
+                      const imageUrl = item[resource.preview] || (resource.key === "sites" ? item.hero_image_url : null);
+                      const imageAlt = item.image_alt || item.logo_alt || item.title || item.name || "Uploaded image";
+                      return (
+                        <tr key={item.id}>
+                          {resource.preview && <td>
+                            {imageUrl ? (
+                              <a href={imageUrl} target="_blank" rel="noreferrer">
+                                <DashboardImage src={imageUrl} alt={imageAlt} className="dashboard-record-thumbnail" placeholderClassName="dashboard-no-thumbnail" />
+                              </a>
+                            ) : <DashboardImage src={null} alt={imageAlt} placeholderClassName="dashboard-no-thumbnail" />}
+                          </td>}
+                          {resource.columns.map((column) => <td key={column}>{typeof item[column] === "boolean" ? <span className={`dashboard-status${item[column] ? " is-live" : ""}`}><i />{getCellValue(column, item, data)}</span> : <span className={column === "name" || column === "title" ? "dashboard-cell-strong" : ""}>{getCellValue(column, item, data)}</span>}</td>)}
+                          <td><div className="dashboard-row-actions"><button type="button" onClick={() => setViewer({ resource, item })}><FiEye /> View</button>{resource.key !== "sites" && <><button type="button" onClick={() => setEditor({ resource, item })}><FiSettings /> Edit</button><button className="is-delete" type="button" onClick={() => deleteItem(item)} disabled={busyDelete === item.id} aria-label={`Delete ${item.name || item.title || "record"}`}><FiTrash2 /></button></>}</div></td>
+                        </tr>
+                      );
+                    })}
                   </tbody></table></div>
                 ) : <div className="dashboard-empty"><FiCheck />No records yet. Use “Add {resource.singular}” to create the first one.</div>}
               </section>
