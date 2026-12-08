@@ -12,6 +12,8 @@
 .dashboard-side-nav button { display: flex; min-height: 43px; align-items: center; gap: 11px; padding: 0 11px; border: 0; border-radius: 4px; color: #d1dbe7; background: transparent; font-size: 11px; text-align: left; cursor: pointer; }
 .dashboard-side-nav button > svg:first-child { flex: 0 0 auto; font-size: 15px; }
 .dashboard-side-nav button:hover { color: white; background: rgba(255,255,255,.08); }
+.dashboard-side-nav button:disabled,
+.dashboard-side-nav button:disabled:hover { color: #91a4ba; background: transparent; opacity: .55; cursor: not-allowed; }
 .dashboard-side-nav button.is-active { color: #fff; background: #234c79; box-shadow: inset 3px 0 #df4149; }
 .dashboard-nav-chevron { margin-left: auto; color: #e7a5a6; font-size: 13px; }
 .dashboard-sidebar-footer { display: flex; align-items: center; gap: 10px; margin-top: auto; padding: 15px 3px 0; border-top: 1px solid rgba(255,255,255,.12); }
@@ -47,6 +49,8 @@
 .dashboard-quick-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; margin-top: 17px; }
 .dashboard-quick-card { position: relative; display: grid; min-height: 125px; align-content: start; justify-items: start; gap: 7px; padding: 15px; border: 1px solid #e7ebf0; border-radius: 4px; color: inherit; background: #fff; text-align: left; cursor: pointer; }
 .dashboard-quick-card:hover { border-color: #b9c7d6; background: #fbfcfd; }
+.dashboard-quick-card:disabled,
+.dashboard-quick-card:disabled:hover { border-color: #e7ebf0; background: #f7f9fb; opacity: .55; cursor: not-allowed; }
 .dashboard-quick-card > span { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 3px; color: var(--dash-navy); background: #eff4f8; }
 .dashboard-quick-card strong { color: #34485f; font-size: 11px; }
 .dashboard-quick-card small { max-width: 240px; color: #8491a0; font-size: 9px; line-height: 1.5; }

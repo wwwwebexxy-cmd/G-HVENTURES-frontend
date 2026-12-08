@@ -91,9 +91,11 @@ const resources = [
   },
 ];
 
+const disabledSections = new Set(["sections", "partners"]);
+
 const navItems = [
   { key: "overview", label: "Overview", icon: FiGrid },
-  ...resources.filter(({ key }) => key !== "sites").map(({ key, title, icon }) => ({ key, label: title, icon })),
+  ...resources.filter(({ key }) => key !== "sites").map(({ key, title, icon }) => ({ key, label: title, icon, disabled: disabledSections.has(key) })),
 ];
 
 function displayName(type, item, data) {
@@ -458,7 +460,7 @@ function DashboardHome({ data, onSelect }) {
       <section className="dashboard-home-panel">
         <div className="dashboard-panel-heading"><div><p className="dashboard-eyebrow">QUICK ACCESS</p><h2>Manage your websites</h2></div></div>
         <div className="dashboard-quick-grid">
-          {resources.filter(({ key }) => key !== "sites").slice(0, 5).map(({ key, title, description, icon: Icon }) => <button className="dashboard-quick-card" type="button" key={key} onClick={() => onSelect(key)}><span><Icon /></span><strong>{title}</strong><small>{description}</small><FiChevronRight className="dashboard-quick-arrow" /></button>)}
+          {resources.filter(({ key }) => key !== "sites").slice(0, 5).map(({ key, title, description, icon: Icon }) => <button className="dashboard-quick-card" type="button" key={key} disabled={disabledSections.has(key)} onClick={() => onSelect(key)}><span><Icon /></span><strong>{title}</strong><small>{description}</small><FiChevronRight className="dashboard-quick-arrow" /></button>)}
         </div>
       </section>
       <p className="dashboard-superuser-note"><FiShield /> This dashboard is restricted to active superuser accounts.</p>
@@ -516,6 +518,11 @@ export default function AdminDashboard() {
   }, [checkingSession, username, loginOnly]);
 
   const resource = resources.find((entry) => entry.key === currentPage);
+  const selectPage = (key) => {
+    if (disabledSections.has(key)) return;
+    setCurrentPage(key);
+    setSearchText("");
+  };
   const visibleItems = useMemo(() => {
     const rows = data[resource?.key] || [];
     const query = searchText.trim().toLowerCase();
@@ -560,7 +567,7 @@ export default function AdminDashboard() {
         </a>
         <div className="dashboard-side-label">WORKSPACE</div>
         <nav className="dashboard-side-nav" aria-label="Dashboard sections">
-          {navItems.map(({ key, label, icon: Icon }) => <button type="button" key={key} className={currentPage === key ? "is-active" : ""} onClick={() => { setCurrentPage(key); setSearchText(""); }}><Icon /><span>{label}</span>{currentPage === key && <FiChevronRight className="dashboard-nav-chevron" />}</button>)}
+          {navItems.map(({ key, label, icon: Icon, disabled }) => <button type="button" key={key} className={currentPage === key ? "is-active" : ""} disabled={disabled} onClick={() => selectPage(key)}><Icon /><span>{label}</span>{currentPage === key && <FiChevronRight className="dashboard-nav-chevron" />}</button>)}
         </nav>
         <div className="dashboard-sidebar-footer"><span className="dashboard-user-avatar">{username.slice(0, 1).toUpperCase()}</span><span className="dashboard-user-name"><strong>{username}</strong><small>Superuser</small></span><button type="button" onClick={signOut} aria-label="Sign out"><FiLogOut /></button></div>
       </aside>
@@ -568,7 +575,7 @@ export default function AdminDashboard() {
         <header className="dashboard-topbar"><div><span>G&amp;H VENTURES</span><FiChevronRight /><strong>{resource?.title || "Overview"}</strong></div><div className="dashboard-topbar-actions"><a href="/" target="_blank" rel="noreferrer"><FiArrowLeft /> View website</a><span className="dashboard-secure-badge"><FiShield /> Superuser</span></div></header>
         <div className="dashboard-content">
           {loadError && <div className="dashboard-alert" role="alert">{loadError}<button type="button" onClick={() => setLoadError("")} aria-label="Dismiss"><FiX /></button></div>}
-          {currentPage === "overview" ? <DashboardHome data={data} onSelect={setCurrentPage} /> : (
+          {currentPage === "overview" ? <DashboardHome data={data} onSelect={selectPage} /> : (
             <>
               <div className="dashboard-page-heading"><div><p className="dashboard-eyebrow">CONTENT LIBRARY</p><h1>{resource.title}</h1><p>{resource.description}</p></div>{resource.key !== "sites" && <button className="dashboard-primary-button" type="button" onClick={() => setEditor({ resource, item: null })}><FiPlus /> Add {resource.singular}</button>}</div>
               <section className="dashboard-table-panel">
