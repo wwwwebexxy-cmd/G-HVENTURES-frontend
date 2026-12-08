@@ -73,12 +73,14 @@
 .dashboard-table-scroll table { width: 100%; border-collapse: collapse; text-align: left; }
 .dashboard-table-scroll th { padding: 11px 14px; color: #8190a1; background: #fafbfc; font-size: 8px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
 .dashboard-table-scroll td { max-width: 280px; padding: 12px 14px; border-top: 1px solid #edf0f3; color: #738195; font-size: 10px; }
+.dashboard-record-thumbnail { width: 56px; height: 40px; border: 1px solid #e4e9ee; border-radius: 3px; background: #f7f9fb; object-fit: cover; }
+.dashboard-no-thumbnail { display: grid; width: 56px; height: 40px; place-items: center; border: 1px dashed #d7dfe7; border-radius: 3px; color: #a4afbb; background: #fafbfc; font-size: 14px; }
 .dashboard-table-scroll tbody tr:hover { background: #fcfdfe; }
 .dashboard-cell-strong { color: #2b4158; font-weight: 700; }
 .dashboard-status { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .dashboard-status i { width: 6px; height: 6px; border-radius: 50%; background: #c4ccd4; }
 .dashboard-status.is-live i { background: #43a078; }
-.dashboard-actions-heading { width: 110px; text-align: right !important; }
+.dashboard-actions-heading { width: 205px; text-align: right !important; }
 .dashboard-row-actions { display: flex; justify-content: end; gap: 5px; }
 .dashboard-row-actions button { display: inline-flex; height: 29px; align-items: center; gap: 5px; padding: 0 8px; border: 1px solid #dfe5eb; border-radius: 3px; color: #53677e; background: #fff; font-size: 9px; cursor: pointer; }
 .dashboard-row-actions button:hover { border-color: #a8b8c8; color: var(--dash-navy); }
@@ -110,6 +112,16 @@
 .dashboard-upload-control svg { color: var(--dash-navy); font-size: 14px; }
 .dashboard-upload-control input { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
 .dashboard-editor-footer { display: flex; justify-content: end; gap: 9px; margin-top: auto; padding: 15px 0 2px; border-top: 1px solid #e9edf1; }
+.dashboard-viewer { display: flex; width: min(720px, 100%); height: 100%; flex-direction: column; overflow: auto; padding: 25px clamp(20px, 4vw, 38px); background: #fff; box-shadow: -12px 0 40px rgba(12,25,42,.12); }
+.dashboard-viewer-content { overflow: auto; padding: 22px 0; }
+.dashboard-view-image { margin: 0 0 18px; }
+.dashboard-view-image img { width: 100%; max-height: 300px; border: 1px solid #e6ebf0; border-radius: 4px; background: #f7f9fb; object-fit: contain; }
+.dashboard-view-image figcaption { margin-top: 6px; color: #7e8c9c; font-size: 9px; }
+.dashboard-view-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 0; }
+.dashboard-view-fields > div { min-width: 0; padding: 11px 12px; border: 1px solid #edf0f3; border-radius: 3px; background: #fcfcfd; }
+.dashboard-view-fields > div.is-wide { grid-column: 1 / -1; }
+.dashboard-view-fields dt { margin-bottom: 5px; color: #8895a4; font-size: 8px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.dashboard-view-fields dd { overflow-wrap: anywhere; margin: 0; color: #354960; font-size: 10px; line-height: 1.65; }
 .dashboard-form-error { margin: 2px 0 12px; color: #b53640; font-size: 10px; line-height: 1.6; }
 .dashboard-login-page { display: grid; min-height: 100vh; place-items: center; padding: 24px; color: var(--dash-ink); background: radial-gradient(circle at 75% 20%, #fff0ee 0, transparent 27%), #f3f6f9; font-family: "DM Sans", "Segoe UI", sans-serif; }
 .dashboard-login-card { width: min(420px, 100%); padding: 32px; border: 1px solid #e3e9ef; border-radius: 5px; background: #fff; box-shadow: 0 18px 55px rgba(29,51,75,.09); }
@@ -167,6 +179,8 @@
   .dashboard-table-search { width: 100%; }
   .dashboard-form-grid { grid-template-columns: 1fr; }
   .dashboard-field.is-wide { grid-column: auto; }
+  .dashboard-view-fields { grid-template-columns: 1fr; }
+  .dashboard-view-fields > div.is-wide { grid-column: auto; }
   .dashboard-login-card { padding: 25px; }
 }
 @media (prefers-reduced-motion: reduce) { .dashboard-empty > span, .dashboard-loading span { animation: none; } }

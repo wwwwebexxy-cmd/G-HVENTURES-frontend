@@ -1,6 +1,6 @@
 import { FiArrowUpRight, FiChevronDown } from "react-icons/fi";
 import { subcategoryAnchor, subcategoryKey } from "../catalogTree.js";
-import { getCategoryImage, getSubcategoryIcon } from "./serviceVisuals.js";
+import { getCategoryImage, getCategoryVisual, getSubcategoryIcon } from "./serviceVisuals.js";
 
 function whatsappHref(site, service, path) {
   const number = (site.whatsapp_number || "+918111237398").replace(/\D/g, "");
@@ -11,10 +11,14 @@ function whatsappHref(site, service, path) {
 
 function ServiceCard({ site, service, category, path }) {
   const Icon = getSubcategoryIcon(service.title);
+  const image = service.image_url || [...path].reverse().find((node) => node.image_url)?.image_url || getCategoryImage(category);
+  const imageAlt = service.image_alt || (service.image_url
+    ? service.title
+    : [...path].reverse().find((node) => node.image_alt)?.image_alt || getCategoryVisual(category).alt || service.title);
   return (
     <article className="service-card">
-      {service.image_url ? (
-        <img className="service-card-image" src={service.image_url} alt={service.image_alt || service.title} loading="lazy" />
+      {image ? (
+        <img className="service-card-image" src={image} alt={imageAlt} loading="lazy" />
       ) : (
         <div className={`service-card-art icon-${category.icon_key || "service"}`} aria-hidden="true">
           <Icon />
@@ -54,8 +58,8 @@ function SubcategoryGroup({ site, category, subcategory, path, openSubcategory, 
         aria-controls={`services-${id}`}
         onClick={() => onOpenSubcategory(key)}
       >
-        {subcategory.image_url ? (
-          <img className="subcategory-image" src={subcategory.image_url} alt={subcategory.image_alt || ""} loading="lazy" />
+        {subcategory.image_url || getCategoryImage(category) ? (
+          <img className="subcategory-image" src={subcategory.image_url || getCategoryImage(category)} alt={subcategory.image_alt || ""} loading="lazy" />
         ) : (
           <span className="subcategory-icon" aria-hidden="true"><Icon /></span>
         )}

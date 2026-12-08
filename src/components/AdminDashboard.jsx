@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   FiActivity, FiArrowLeft, FiAward, FiBox, FiCheck, FiChevronRight, FiGrid,
-  FiImage, FiLayers, FiLogOut, FiPlus, FiSave, FiSettings, FiShield,
+  FiEye, FiImage, FiLayers, FiLogOut, FiPlus, FiSave, FiSettings, FiShield,
   FiTrash2, FiUploadCloud, FiX,
 } from "react-icons/fi";
 import { adminRequest, refreshAdminCsrf } from "../api.js";
@@ -11,7 +11,7 @@ const DASHBOARD_PATH = "/gh-ventures/dashboard/";
 
 const resources = [
   {
-    key: "sites", endpoint: "/admin/sites/", title: "Websites", singular: "website", icon: FiGrid,
+    key: "sites", endpoint: "/admin/sites/", title: "Websites", singular: "website", icon: FiGrid, preview: "logo_url",
     description: "Brand pages, contact details, colors and hero content.", columns: ["name", "slug", "tagline", "is_published"],
     fields: [
       ["name", "Website name", "text", true], ["slug", "URL slug", "text", true], ["tagline", "Tagline", "text"],
@@ -25,7 +25,7 @@ const resources = [
     ],
   },
   {
-    key: "categories", endpoint: "/admin/categories/", title: "Categories", singular: "category", icon: FiLayers,
+    key: "categories", endpoint: "/admin/categories/", title: "Categories", singular: "category", icon: FiLayers, preview: "image_url",
     description: "Top-level sections for Alexa and Bharat.", columns: ["name", "site", "slug", "is_active"],
     fields: [
       ["site", "Website", "relation:sites", true], ["name", "Category name", "text", true], ["slug", "URL slug", "text"],
@@ -36,7 +36,7 @@ const resources = [
     ],
   },
   {
-    key: "subcategories", endpoint: "/admin/subcategories/", title: "Subcategories", singular: "subcategory", icon: FiLayers,
+    key: "subcategories", endpoint: "/admin/subcategories/", title: "Subcategories", singular: "subcategory", icon: FiLayers, preview: "image_url",
     description: "Nest service groups as deeply as your catalog needs.", columns: ["name", "category", "parent", "is_active"],
     fields: [
       ["category", "Category", "relation:categories", true], ["parent", "Parent group (optional)", "relation:parents"],
@@ -46,7 +46,7 @@ const resources = [
     ],
   },
   {
-    key: "services", endpoint: "/admin/services/", title: "Services & products", singular: "service", icon: FiBox,
+    key: "services", endpoint: "/admin/services/", title: "Services & products", singular: "service", icon: FiBox, preview: "image_url",
     description: "Add service photos, prices, enquiry text and customer-facing details.", columns: ["title", "subcategory", "price", "is_active"],
     fields: [
       ["subcategory", "Service group", "relation:subcategories", true], ["title", "Service or product name", "text", true],
@@ -58,7 +58,7 @@ const resources = [
     ],
   },
   {
-    key: "banners", endpoint: "/admin/banners/", title: "Banners", singular: "banner", icon: FiImage,
+    key: "banners", endpoint: "/admin/banners/", title: "Banners", singular: "banner", icon: FiImage, preview: "image_url",
     description: "Manage homepage slides and category banners.", columns: ["title", "site", "category", "show_on_homepage", "is_active"],
     fields: [
       ["site", "Website", "relation:sites", true], ["category", "Category (optional)", "relation:categories"],
@@ -70,7 +70,7 @@ const resources = [
     ],
   },
   {
-    key: "sections", endpoint: "/admin/sections/", title: "Page content", singular: "content section", icon: FiActivity,
+    key: "sections", endpoint: "/admin/sections/", title: "Page content", singular: "content section", icon: FiActivity, preview: "image_url",
     description: "Manage About, policies, contact and other editable page sections.", columns: ["title", "site", "section_key", "is_active"],
     fields: [
       ["site", "Website", "relation:sites", true], ["section_key", "Section key", "text", true],
@@ -80,7 +80,7 @@ const resources = [
     ],
   },
   {
-    key: "partners", endpoint: "/admin/partners/", title: "Brands & partners", singular: "brand or partner", icon: FiAward,
+    key: "partners", endpoint: "/admin/partners/", title: "Brands & partners", singular: "brand or partner", icon: FiAward, preview: "image_url",
     description: "Maintain the brand and partner strip shown on the website.", columns: ["name", "site", "kind", "is_active"],
     fields: [
       ["site", "Website", "relation:sites", true], ["name", "Name", "text", true],
@@ -93,7 +93,7 @@ const resources = [
 
 const navItems = [
   { key: "overview", label: "Overview", icon: FiGrid },
-  ...resources.map(({ key, title, icon }) => ({ key, label: title, icon })),
+  ...resources.filter(({ key }) => key !== "sites").map(({ key, title, icon }) => ({ key, label: title, icon })),
 ];
 
 function displayName(type, item, data) {
@@ -129,6 +129,16 @@ function getCellValue(key, item, data) {
   return value;
 }
 
+function viewFieldValue(key, item, data) {
+  const value = item[key];
+  if (key === "site") return data.sites?.find((site) => site.id === value)?.name || "—";
+  if (key === "category") return data.categories?.find((category) => category.id === value)?.name || "—";
+  if (key === "parent") return data.subcategories?.find((group) => group.id === value)?.name || "Root group";
+  if (key === "subcategory") return groupPath(data.subcategories?.find((group) => group.id === value), data.subcategories || [], data.categories || []) || "—";
+  if (typeof value === "boolean") return value ? "Yes" : "No";
+  return value || "—";
+}
+
 function initialValues(resource, item) {
   return Object.fromEntries(resource.fields.map(([name, , type]) => {
     const value = item?.[name];
@@ -137,6 +147,39 @@ function initialValues(resource, item) {
     if (name === "sort_order") return [name, value ?? 0];
     return [name, value ?? ""];
   }));
+}
+
+async function optimizeImageUpload(file) {
+  if (!file || typeof createImageBitmap !== "function") return file;
+  if (file.size > 32 * 1024 * 1024) throw new Error("Choose an image smaller than 32 MB before compression.");
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    throw new Error("This image could not be opened. Try a JPG, PNG or WebP file.");
+  }
+  const largestSide = Math.max(bitmap.width, bitmap.height);
+  if (largestSide <= 1600 && file.size <= 350 * 1024) {
+    bitmap.close();
+    return file;
+  }
+  const scale = Math.min(1, 1600 / largestSide);
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  const context = canvas.getContext("2d", { alpha: true });
+  if (!context) {
+    bitmap.close();
+    throw new Error("Image compression is unavailable in this browser.");
+  }
+  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/webp", 0.82));
+  if (!blob) throw new Error("The image could not be compressed. Please try another file.");
+  if (blob.size > 5 * 1024 * 1024) throw new Error("The compressed image is still over 5 MB. Choose a smaller image.");
+  if (blob.size >= file.size && largestSide <= 1600) return file;
+  const baseName = file.name.replace(/\.[^.]+$/, "") || "image";
+  return new File([blob], `${baseName}.webp`, { type: "image/webp", lastModified: Date.now() });
 }
 
 function DashboardLogin({ onAuthenticated }) {
@@ -187,8 +230,34 @@ function DashboardLogin({ onAuthenticated }) {
   );
 }
 
+function RecordViewer({ resource, item, data, onClose }) {
+  return (
+    <div className="dashboard-modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+      <section className="dashboard-viewer" role="dialog" aria-modal="true" aria-labelledby="viewer-title">
+        <header className="dashboard-editor-header">
+          <div><p className="dashboard-eyebrow">RECORD DETAILS</p><h2 id="viewer-title">{item.name || item.title || item.section_key || resource.singular}</h2></div>
+          <button className="dashboard-icon-button" type="button" onClick={onClose} aria-label="Close details"><FiX /></button>
+        </header>
+        <div className="dashboard-viewer-content">
+          {resource.fields.filter(([, , type]) => type === "image").map(([name, label, , , previewKey]) => {
+            const imageUrl = item[previewKey || "image_url"] || (name === "logo" ? item.logo_url : name === "hero_image" ? item.hero_image_url : null);
+            return imageUrl ? <figure className="dashboard-view-image" key={name}><img src={imageUrl} alt={item.image_alt || item.logo_alt || item.title || item.name || label} /><figcaption>{label}</figcaption></figure> : null;
+          })}
+          <dl className="dashboard-view-fields">
+            {resource.fields.filter(([, , type]) => type !== "image").map(([name, label, type]) => (
+              <div className={type === "textarea" ? "is-wide" : ""} key={name}><dt>{label}</dt><dd className={name === "detail_points" || type === "textarea" ? "preserve-lines" : ""}>{viewFieldValue(name, item, data)}</dd></div>
+            ))}
+          </dl>
+        </div>
+        <footer className="dashboard-editor-footer"><button className="dashboard-secondary-button" type="button" onClick={onClose}>Close</button></footer>
+      </section>
+    </div>
+  );
+}
+
 function RecordEditor({ resource, item, data, onClose, onSaved }) {
   const [values, setValues] = useState(() => initialValues(resource, item));
+  const [compressing, setCompressing] = useState({});
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const editing = Boolean(item);
@@ -203,8 +272,28 @@ function RecordEditor({ resource, item, data, onClose, onSaved }) {
     }
   }
 
+  async function chooseImage(name, file) {
+    if (!file) {
+      update(name, null);
+      return;
+    }
+    setCompressing((previous) => ({ ...previous, [name]: true }));
+    setError("");
+    try {
+      update(name, await optimizeImageUpload(file));
+    } catch (compressionError) {
+      update(name, null);
+      setError(compressionError.message);
+    } finally {
+      setCompressing((previous) => ({ ...previous, [name]: false }));
+    }
+  }
+
   function relationOptions(type) {
-    if (type === "relation:sites") return data.sites || [];
+    if (type === "relation:sites") {
+      const sites = data.sites || [];
+      return ["categories", "banners"].includes(resource.key) ? sites.filter((site) => site.slug !== "gh-ventures") : sites;
+    }
     if (type === "relation:categories") {
       const selectedSite = Number(values.site);
       return (data.categories || []).filter((category) => !selectedSite || category.site === selectedSite);
@@ -274,8 +363,9 @@ function RecordEditor({ resource, item, data, onClose, onSaved }) {
             <span>{label}</span>
             {currentImage && !values[name] && <img className="dashboard-image-preview" src={currentImage} alt="Current upload" />}
             {values[name] instanceof File && <small>Selected: {values[name].name}</small>}
-            <span className="dashboard-upload-control"><FiUploadCloud /> Choose image<input id={common.id} type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => update(name, event.target.files?.[0] || null)} /></span>
-            <small>Upload a JPG, PNG or WebP image up to 5 MB. Leave empty to keep the current image.</small>
+            <span className="dashboard-upload-control"><FiUploadCloud /> {compressing[name] ? "Preparing image…" : "Choose image"}<input id={common.id} type="file" accept="image/jpeg,image/png,image/webp" disabled={compressing[name]} onChange={(event) => chooseImage(name, event.target.files?.[0] || null)} /></span>
+            {values[name] instanceof File && <small>Ready: {values[name].name} · {(values[name].size / 1024).toFixed(0)} KB</small>}
+            <small>Large images are resized to max 1600 px and compressed before upload. JPG, PNG or WebP; leave empty to keep the current image.</small>
           </>
         ) : type === "textarea" ? (
           <><span>{label}</span><textarea {...common} rows={name === "detail_points" ? 5 : 3} placeholder={name === "detail_points" ? "One point per line" : "Write the content shown on the website"} /></>
@@ -302,7 +392,7 @@ function RecordEditor({ resource, item, data, onClose, onSaved }) {
           {error && <p className="dashboard-form-error" role="alert">{error}</p>}
           <footer className="dashboard-editor-footer">
             <button className="dashboard-secondary-button" type="button" onClick={onClose}>Cancel</button>
-            <button className="dashboard-primary-button" type="submit" disabled={saving}><FiSave /> {saving ? "Saving…" : editing ? "Save changes" : "Create"}</button>
+            <button className="dashboard-primary-button" type="submit" disabled={saving || Object.values(compressing).some(Boolean)}><FiSave /> {saving ? "Saving…" : Object.values(compressing).some(Boolean) ? "Preparing image…" : editing ? "Save changes" : "Create"}</button>
           </footer>
         </form>
       </section>
@@ -312,8 +402,8 @@ function RecordEditor({ resource, item, data, onClose, onSaved }) {
 
 function DashboardHome({ data, onSelect }) {
   const visibleCounts = [
-    ["sites", "Websites", FiGrid], ["categories", "Categories", FiLayers],
-    ["subcategories", "Service groups", FiLayers], ["services", "Services & products", FiBox],
+    ["categories", "Categories", FiLayers], ["subcategories", "Service groups", FiLayers],
+    ["services", "Services & products", FiBox],
     ["banners", "Banners", FiImage],
   ];
   return (
@@ -328,7 +418,7 @@ function DashboardHome({ data, onSelect }) {
       <section className="dashboard-home-panel">
         <div className="dashboard-panel-heading"><div><p className="dashboard-eyebrow">QUICK ACCESS</p><h2>Manage your websites</h2></div></div>
         <div className="dashboard-quick-grid">
-          {resources.slice(0, 5).map(({ key, title, description, icon: Icon }) => <button className="dashboard-quick-card" type="button" key={key} onClick={() => onSelect(key)}><span><Icon /></span><strong>{title}</strong><small>{description}</small><FiChevronRight className="dashboard-quick-arrow" /></button>)}
+          {resources.filter(({ key }) => key !== "sites").slice(0, 5).map(({ key, title, description, icon: Icon }) => <button className="dashboard-quick-card" type="button" key={key} onClick={() => onSelect(key)}><span><Icon /></span><strong>{title}</strong><small>{description}</small><FiChevronRight className="dashboard-quick-arrow" /></button>)}
         </div>
       </section>
       <p className="dashboard-superuser-note"><FiShield /> This dashboard is restricted to active superuser accounts.</p>
@@ -345,6 +435,7 @@ export default function AdminDashboard() {
   const [loadError, setLoadError] = useState("");
   const [loadingData, setLoadingData] = useState(false);
   const [editor, setEditor] = useState(null);
+  const [viewer, setViewer] = useState(null);
   const [searchText, setSearchText] = useState("");
   const [busyDelete, setBusyDelete] = useState(null);
 
@@ -430,12 +521,12 @@ export default function AdminDashboard() {
           {loadError && <div className="dashboard-alert" role="alert">{loadError}<button type="button" onClick={() => setLoadError("")} aria-label="Dismiss"><FiX /></button></div>}
           {currentPage === "overview" ? <DashboardHome data={data} onSelect={setCurrentPage} /> : (
             <>
-              <div className="dashboard-page-heading"><div><p className="dashboard-eyebrow">CONTENT LIBRARY</p><h1>{resource.title}</h1><p>{resource.description}</p></div><button className="dashboard-primary-button" type="button" onClick={() => setEditor({ resource, item: null })}><FiPlus /> Add {resource.singular}</button></div>
+              <div className="dashboard-page-heading"><div><p className="dashboard-eyebrow">CONTENT LIBRARY</p><h1>{resource.title}</h1><p>{resource.description}</p></div>{resource.key !== "sites" && <button className="dashboard-primary-button" type="button" onClick={() => setEditor({ resource, item: null })}><FiPlus /> Add {resource.singular}</button>}</div>
               <section className="dashboard-table-panel">
-                <div className="dashboard-table-toolbar"><div><strong>{visibleItems.length} {visibleItems.length === 1 ? "record" : "records"}</strong><span>Changes appear on the public website.</span></div><label className="dashboard-table-search"><span>Filter records</span><input type="search" placeholder="Search this list…" value={searchText} onChange={(event) => setSearchText(event.target.value)} /></label></div>
+                <div className="dashboard-table-toolbar"><div><strong>{data[resource.key]?.length ?? 0} {resource.key === "banners" ? "banners" : "records"}</strong><span>{searchText ? `Showing ${visibleItems.length} matching records.` : `All ${resource.title.toLowerCase()} are listed below.`}</span></div><label className="dashboard-table-search"><span>Filter records</span><input type="search" placeholder="Search this list…" value={searchText} onChange={(event) => setSearchText(event.target.value)} /></label></div>
                 {loadingData ? <div className="dashboard-empty"><span />Loading records…</div> : visibleItems.length ? (
-                  <div className="dashboard-table-scroll"><table><thead><tr>{resource.columns.map((column) => <th key={column}>{column.replaceAll("_", " ")}</th>)}<th className="dashboard-actions-heading">Actions</th></tr></thead><tbody>
-                    {visibleItems.map((item) => <tr key={item.id}>{resource.columns.map((column) => <td key={column}>{typeof item[column] === "boolean" ? <span className={`dashboard-status${item[column] ? " is-live" : ""}`}><i />{getCellValue(column, item, data)}</span> : <span className={column === "name" || column === "title" ? "dashboard-cell-strong" : ""}>{getCellValue(column, item, data)}</span>}</td>)}<td><div className="dashboard-row-actions"><button type="button" onClick={() => setEditor({ resource, item })}><FiSettings /> Edit</button><button className="is-delete" type="button" onClick={() => deleteItem(item)} disabled={busyDelete === item.id} aria-label={`Delete ${item.name || item.title || "record"}`}><FiTrash2 /></button></div></td></tr>)}
+                  <div className="dashboard-table-scroll"><table><thead><tr>{resource.preview && <th>Image</th>}{resource.columns.map((column) => <th key={column}>{column.replaceAll("_", " ")}</th>)}<th className="dashboard-actions-heading">Actions</th></tr></thead><tbody>
+                    {visibleItems.map((item) => <tr key={item.id}>{resource.preview && <td>{(item[resource.preview] || (resource.key === "sites" ? item.hero_image_url : null)) ? <a href={item[resource.preview] || item.hero_image_url} target="_blank" rel="noreferrer"><img className="dashboard-record-thumbnail" src={item[resource.preview] || item.hero_image_url} alt={item.image_alt || item.logo_alt || item.title || item.name || "Uploaded image"} loading="lazy" /></a> : <span className="dashboard-no-thumbnail"><FiImage /></span>}</td>}{resource.columns.map((column) => <td key={column}>{typeof item[column] === "boolean" ? <span className={`dashboard-status${item[column] ? " is-live" : ""}`}><i />{getCellValue(column, item, data)}</span> : <span className={column === "name" || column === "title" ? "dashboard-cell-strong" : ""}>{getCellValue(column, item, data)}</span>}</td>)}<td><div className="dashboard-row-actions"><button type="button" onClick={() => setViewer({ resource, item })}><FiEye /> View</button>{resource.key !== "sites" && <><button type="button" onClick={() => setEditor({ resource, item })}><FiSettings /> Edit</button><button className="is-delete" type="button" onClick={() => deleteItem(item)} disabled={busyDelete === item.id} aria-label={`Delete ${item.name || item.title || "record"}`}><FiTrash2 /></button></>}</div></td></tr>)}
                   </tbody></table></div>
                 ) : <div className="dashboard-empty"><FiCheck />No records yet. Use “Add {resource.singular}” to create the first one.</div>}
               </section>
@@ -444,6 +535,7 @@ export default function AdminDashboard() {
         </div>
       </section>
       {editor && <RecordEditor resource={editor.resource} item={editor.item} data={data} onClose={() => setEditor(null)} onSaved={loadData} />}
+      {viewer && <RecordViewer resource={viewer.resource} item={viewer.item} data={data} onClose={() => setViewer(null)} />}
     </main>
   );
 }

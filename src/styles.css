@@ -220,9 +220,9 @@ img { display: block; max-width: 100%; }
 .service-card-copy > p:not(.service-card-kicker):not(.service-card-price) { margin: 5px 0 0; color: #748295; font-size: 10px; line-height: 1.55; }
 .service-card-detail-points { display: grid; gap: 4px; margin: 7px 0 0; padding: 0 0 0 14px; color: #6e7e90; font-size: 9px; line-height: 1.5; }
 .service-card-detail-points li::marker { color: var(--brand-accent); }
-.service-card-action { grid-column: 2; width: fit-content; margin-top: 2px; color: var(--brand-primary); font-size: 9px; font-weight: 700; }
+.service-card-action { display: inline-flex; min-height: 34px; grid-column: 2; align-items: center; justify-content: center; gap: 6px; width: fit-content; margin-top: 2px; padding: 7px 10px; border: 1px solid #dce4eb; border-radius: 3px; color: var(--brand-primary); background: #fff; font-size: 9px; font-weight: 700; transition: border-color .18s ease, background .18s ease; }
 .service-card-action span { margin-left: 4px; color: var(--brand-accent); }
-.service-card-action:hover { text-decoration: underline; }
+.service-card-action:hover { border-color: color-mix(in srgb, var(--brand-accent) 45%, #dce4eb); background: color-mix(in srgb, var(--brand-accent) 4%, #fff); }
 .empty-services { margin: 0; padding: 17px; color: #748295; font-size: 12px; }
 .section-heading-center { text-align: center; }
 .section-heading-center > p:last-child { margin-inline: auto !important; }
