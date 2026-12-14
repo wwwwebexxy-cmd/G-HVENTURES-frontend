@@ -73,7 +73,7 @@ export default function SiteHeader({ activeBrand = null, activeCategorySlug = nu
         <a className="venture-mark" href="/" aria-label="G&H VENTURES home">
           {ventureLogo && <img src={ventureLogo} alt="" />}
           <span>
-            <strong>G&amp;H VENTURES</strong>
+            <strong>G&amp;H <span className="venture-gradient-text">VENTURES</span></strong>
             <small>Everyday services, brought together</small>
           </span>
         </a>

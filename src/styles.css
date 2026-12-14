@@ -8,12 +8,21 @@
   --muted: #647386;
   --line: #e4e9ef;
   --soft: #f6f8fa;
-  --navy: #183e73;
-  --red: #c92635;
-  --orange: #ef741e;
+  --venture-blue: #1648c7;
+  --venture-cyan: #087fd1;
+  --venture-purple: #7436be;
+  --venture-pink: #c72593;
+  --venture-orange: #db6a16;
+  --venture-deep-blue: #103990;
+  --venture-deep-purple: #562394;
+  --venture-gradient: linear-gradient(105deg, var(--venture-blue) 0%, var(--venture-cyan) 26%, var(--venture-purple) 54%, var(--venture-pink) 78%, var(--venture-orange) 100%);
+  --venture-surface-gradient: linear-gradient(112deg, #103990 0%, #0874bc 22%, #562394 52%, #ad1b80 76%, #af4e0a 100%);
+  --navy: var(--venture-blue);
+  --red: var(--venture-pink);
+  --orange: var(--venture-orange);
   --green: #168453;
-  --brand-primary: #183e73;
-  --brand-accent: #c92635;
+  --brand-primary: var(--venture-blue);
+  --brand-accent: var(--venture-pink);
 }
 
 * { box-sizing: border-box; }
@@ -24,8 +33,8 @@ button, summary { color: inherit; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; }
 img { display: block; max-width: 100%; }
-::selection { background: #d9e7f5; color: #102d50; }
-:focus-visible { outline: 3px solid #e68c33; outline-offset: 3px; }
+::selection { background: #e7dbfa; color: #29205a; }
+:focus-visible { outline: 3px solid var(--venture-orange); outline-offset: 3px; }
 
 .page-container { width: min(1180px, calc(100% - 56px)); margin-inline: auto; }
 .app-shell { min-height: 100vh; overflow: clip; }
@@ -43,15 +52,17 @@ img { display: block; max-width: 100%; }
 
 /* Parent brand and logo navigation */
 .site-header { position: sticky; z-index: 30; top: 0; background: rgba(255,255,255,.96); border-bottom: 1px solid #e8edf2; backdrop-filter: blur(16px); }
+.site-header::before { display: block; height: 3px; background: var(--venture-gradient); content: ""; }
 .header-main { display: flex; min-height: 88px; align-items: center; justify-content: space-between; gap: 24px; }
 .venture-mark { display: inline-flex; min-width: 240px; align-items: center; gap: 12px; }
 .venture-mark img { width: 66px; height: 62px; object-fit: contain; }
 .venture-mark span { display: grid; gap: 4px; }
-.venture-mark strong { color: #132c4c; font-family: Manrope, sans-serif; font-size: 13px; letter-spacing: .06em; }
+.venture-mark strong { color: var(--venture-blue); font-family: Manrope, sans-serif; font-size: 13px; letter-spacing: .06em; }
+.venture-mark strong .venture-gradient-text { display: inline; }
 .venture-mark small { color: #77879a; font-size: 10px; }
 .brand-selector { display: flex; align-items: center; gap: 10px; }
 .brand-selector-link { display: grid; width: 190px; height: 58px; place-items: center; padding: 5px 10px; border: 1px solid transparent; border-radius: 5px; transition: border-color .2s ease, background .2s ease; }
-.brand-selector-link:hover, .brand-selector-link.is-active { border-color: #e1e7ee; background: #fbfcfd; }
+.brand-selector-link:hover, .brand-selector-link.is-active { border-color: #c9b7e8; background: #fbf9ff; }
 .brand-selector-link img { width: 100%; height: 46px; object-fit: contain; }
 .brand-selector-link > span { max-width: 100%; overflow: hidden; color: #31465d; font-size: 10px; font-weight: 700; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
 .category-nav-wrap { border-top: 1px solid #eef1f4; }
@@ -71,26 +82,41 @@ img { display: block; max-width: 100%; }
 .franchise-nav span { color: var(--brand-accent); }
 
 /* G&H Ventures landing page */
-.venture-home { --brand-primary: #183e73; --brand-accent: #c92635; }
+.venture-home { --brand-primary: var(--venture-blue); --brand-accent: var(--venture-pink); }
 .venture-hero { display: grid; min-height: 590px; grid-template-columns: 1.04fr .96fr; align-items: center; gap: 36px; padding-block: 58px 70px; }
 .venture-hero-copy { position: relative; z-index: 1; max-width: 580px; }
 .venture-hero h1, .brand-hero h1 { margin: 0; color: #152a43; font-family: Manrope, sans-serif; font-size: clamp(42px, 5vw, 66px); font-weight: 700; letter-spacing: -.065em; line-height: 1.06; }
-.venture-hero h1 em { color: var(--red); font-style: normal; }
+.venture-hero-brand-name, .venture-hero-headline { display: block; }
+.venture-hero-brand-name { margin-bottom: 12px; color: var(--venture-blue); font-size: clamp(24px, 3vw, 38px); letter-spacing: -.045em; line-height: 1.16; }
+.venture-gradient-text { color: var(--venture-purple); background: var(--venture-gradient); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.venture-home .button-primary { background: var(--venture-surface-gradient); }
+.venture-home .button-primary:hover { background: linear-gradient(112deg, #0b2e7b, #065e9a 22%, #461d80 52%, #8e1569 76%, #904006); }
 .hero-lede { max-width: 485px; margin: 22px 0 0; color: #647386; font-size: 15px; line-height: 1.8; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 11px; margin-top: 28px; }
 .venture-promise { display: flex; align-items: center; gap: 10px; margin-top: 26px; color: #718096; font-size: 11px; }
 .venture-hero-art { position: relative; display: grid; min-height: 420px; place-items: center; isolation: isolate; }
-.venture-hero-art::before { position: absolute; z-index: -2; inset: 5% 3% 8% 8%; border-radius: 45% 55% 52% 48%; background: #f4f7fa; content: ""; transform: rotate(-7deg); }
+.venture-hero-art::before { position: absolute; z-index: -2; inset: 5% 3% 8% 8%; border-radius: 45% 55% 52% 48%; background: linear-gradient(135deg, #edf6ff 10%, #f5edff 65%, #fff3e8); content: ""; transform: rotate(-7deg); }
 .venture-art-ring { position: absolute; z-index: -1; width: 280px; height: 280px; border: 1px solid #e1e8ef; border-radius: 50%; }
 .ring-one { transform: translate(-15px, 7px); }
 .ring-two { width: 350px; height: 350px; transform: translate(18px, -8px); }
-.venture-hero-logo { width: min(355px, 68%); height: 300px; object-fit: contain; filter: drop-shadow(0 12px 18px rgba(26,47,72,.08)); }
-.floating-label { position: absolute; display: inline-flex; align-items: center; gap: 9px; padding: 11px 14px; border: 1px solid #e5eaf0; border-radius: 4px; background: #fff; box-shadow: 0 9px 22px rgba(30,54,80,.08); color: #35485d; font-size: 11px; font-weight: 600; }
-.floating-label span { color: var(--red); font-size: 15px; }
-.label-home { top: 15%; left: -2%; }
-.label-digital { top: 23%; right: 0; }
-.label-local { right: 4%; bottom: 13%; }
-.label-local span { color: #188652; }
+.venture-showcase-slide { position: relative; z-index: 1; display: flex; width: 100%; min-height: 440px; flex-direction: column; align-items: center; justify-content: center; padding: 30px 18px 76px; animation: venture-showcase-enter .45s ease both; }
+.venture-showcase-kicker { max-width: 95%; margin: 0 0 13px; color: var(--venture-purple); font-size: 9px; font-weight: 800; letter-spacing: .1em; line-height: 1.4; text-align: center; text-transform: uppercase; }
+.venture-showcase-logo-link { display: grid; width: min(350px, 82%); height: 165px; place-items: center; }
+.venture-showcase-logo { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 10px 15px rgba(86,35,148,.1)); }
+.venture-showcase-wordmark { color: var(--venture-blue); font-family: Manrope, sans-serif; font-size: 26px; text-align: center; }
+.venture-showcase-title { max-width: 390px; margin: 8px 0 0; color: var(--venture-deep-blue); font-family: Manrope, sans-serif; font-size: 14px; font-weight: 700; line-height: 1.35; text-align: center; }
+.venture-showcase-cards { display: grid; width: min(100%, 470px); grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 19px; }
+.venture-showcase-card { position: relative; display: flex; min-width: 0; min-height: 82px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px; padding: 12px; border: 1px solid #c9b6ea; border-radius: 8px; color: var(--venture-deep-blue); background: rgba(255,255,255,.96); box-shadow: 0 9px 22px rgba(86,35,148,.09); transition: transform .18s ease, border-color .18s ease; }
+.venture-showcase-card:hover { transform: translateY(-3px); border-color: var(--venture-pink); }
+.venture-showcase-card > img,
+.venture-showcase-card > svg:not(.venture-showcase-card-arrow) { width: 26px; height: 26px; object-fit: cover; border-radius: 4px; color: var(--venture-purple); }
+.venture-showcase-card span { max-width: 100%; overflow-wrap: anywhere; font-size: 10px; font-weight: 700; line-height: 1.35; }
+.venture-showcase-card-arrow { position: absolute; top: 11px; right: 10px; color: var(--venture-pink); font-size: 13px; }
+.venture-showcase-controls { position: absolute; z-index: 2; right: 12px; bottom: 19px; left: 12px; display: flex; justify-content: center; gap: 6px; }
+.venture-showcase-controls button { min-width: 76px; min-height: 31px; padding: 4px 10px; border: 1px solid #b9a4e8; border-radius: 18px; color: var(--venture-deep-purple); background: #fff; font-size: 9px; font-weight: 800; cursor: pointer; }
+.venture-showcase-controls button:hover { border-color: var(--venture-pink); }
+.venture-showcase-controls button.is-active { border-color: transparent; color: #fff; background: var(--venture-surface-gradient); }
+@keyframes venture-showcase-enter { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
 .brand-choice-section { padding-block: 22px 96px; }
 .section-heading { margin-bottom: 32px; }
 .section-heading h2, .venture-about-content h2, .brand-about h2 { margin: 0; color: #192d45; font-family: Manrope, sans-serif; font-size: clamp(28px, 3vw, 39px); letter-spacing: -.045em; line-height: 1.15; }
@@ -113,8 +139,8 @@ img { display: block; max-width: 100%; }
 .text-link span { margin-left: 5px; color: var(--red); }
 .venture-about-section { display: grid; grid-template-columns: .52fr 1.48fr; gap: 58px; padding-block: 76px 90px; border-top: 1px solid #e8edf2; }
 .venture-about-kicker { display: flex; flex-direction: column; justify-content: space-between; }
-.about-accent { color: #1c4a7d; font-family: Manrope, sans-serif; font-size: 60px; font-weight: 800; letter-spacing: -.1em; }
-.about-accent span { color: #e0353e; }
+.about-accent { color: var(--venture-blue); font-family: Manrope, sans-serif; font-size: 60px; font-weight: 800; letter-spacing: -.1em; }
+.about-accent span { color: var(--venture-pink); }
 .venture-about-content > p { margin: 18px 0 0; color: #65758a; font-size: 14px; line-height: 1.9; }
 .venture-about-image { width: min(100%, 460px); max-height: 260px; margin-top: 18px; border-radius: 4px; object-fit: cover; }
 .vision-mission-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; margin-top: 30px; }
@@ -146,10 +172,7 @@ img { display: block; max-width: 100%; }
 .alexa-banner-copy h1 { max-width: 540px; margin: 0; color: #1b3049; font-family: Manrope, sans-serif; font-size: clamp(37px, 4.3vw, 56px); font-weight: 800; letter-spacing: -.055em; line-height: 1.04; }
 .alexa-banner-copy .hero-lede { max-width: 475px; }
 .alexa-banner-visual { position: relative; min-height: 418px; overflow: hidden; background: #edf2f7; }
-.alexa-banner-image { display: block; width: 100%; height: 100%; min-height: 418px; object-fit: cover; }
 .alexa-banner-visual > .brand-hero-artwork { width: 100%; height: 100%; min-height: 418px; border-radius: 0; }
-.alexa-banner-caption { position: absolute; bottom: 16px; left: 16px; display: flex; align-items: center; gap: 9px; padding: 10px 12px; color: #374b62; background: rgba(255,255,255,.96); font-size: 9px; font-weight: 700; }
-.alexa-banner-caption i { width: 4px; height: 4px; border-radius: 50%; background: var(--brand-accent); }
 .alexa-banner-controls { position: absolute; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 9px; padding: 5px; background: rgba(255,255,255,.96); }
 .alexa-banner-arrow { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid #e2e7ec; color: var(--brand-primary); background: #fff; cursor: pointer; }
 .alexa-banner-arrow:hover { border-color: var(--brand-primary); }
@@ -384,12 +407,13 @@ img { display: block; max-width: 100%; }
 .service-detail-process-list p { margin: 0; color: #647589; font-size: 10px; line-height: 1.6; }
 
 /* Contact, footer, and system states */
-.site-footer { color: #dce5ee; background: #122b49; }
+.site-footer { color: #dce5ee; background: linear-gradient(125deg, #0e2859 0%, #201b50 100%); }
+.site-footer::before { display: block; height: 4px; background: var(--venture-gradient); content: ""; }
 .footer-main { display: grid; grid-template-columns: 1.1fr 1fr .7fr; gap: 50px; padding-block: 54px 42px; }
 .footer-brand { display: inline-block; margin-bottom: 13px; color: #fff; font-family: Manrope, sans-serif; font-size: 13px; font-weight: 800; letter-spacing: .1em; }
 .footer-about > p { max-width: 280px; margin: 0 0 14px; color: #aebed0; font-size: 11px; line-height: 1.7; }
 .footer-brand-link, .footer-contact > a, .footer-links > a { display: block; width: fit-content; margin-top: 9px; color: #e4ebf2; font-size: 10px; }
-.footer-brand-link span, .map-link span { color: #ff936d; }
+.footer-brand-link span, .map-link span { color: #ffad66; }
 .footer-contact .eyebrow, .footer-links .eyebrow { margin-bottom: 15px; color: #9db0c5; }
 .footer-contact > a:hover, .footer-links > a:hover, .footer-brand-link:hover { color: #fff; text-decoration: underline; }
 .footer-contact > p:not(.eyebrow) { max-width: 300px; margin: 12px 0 0; color: #aebed0; font-size: 10px; line-height: 1.7; }
@@ -401,15 +425,68 @@ img { display: block; max-width: 100%; }
 .floating-contact-link:hover { transform: translateX(3px); }
 .floating-contact-link svg { width: 17px; height: 17px; fill: currentColor; }
 .whatsapp-float { background: #168453; }
-.call-float { background: #183e73; }
+.call-float { background: var(--venture-blue); }
 .service-outage { display: grid; min-height: 100vh; align-content: center; justify-items: center; gap: 18px; padding: 24px; background: #f8fafb; text-align: center; }
 .service-outage p { color: #627287; font-size: 14px; }
-.outage-logo { color: #183e73; font-family: Manrope, sans-serif; font-size: 19px; font-weight: 800; }
+.outage-logo { color: var(--venture-blue); font-family: Manrope, sans-serif; font-size: 19px; font-weight: 800; }
+
+/* G&H Ventures home: every interface accent comes from the parent logo. */
+.venture-home { color: var(--venture-deep-blue); background: linear-gradient(180deg, #fff 0%, #f1f9ff 25%, #fff 47%, #faf3ff 72%, #fff7f0 100%); }
+.venture-home .site-header { border-bottom-color: #cfc4f0; background: rgba(255,255,255,.97); }
+.venture-home .venture-mark small,
+.venture-home .brand-selector-link > span { color: var(--venture-deep-purple); }
+.venture-home .brand-selector-link:hover,
+.venture-home .brand-selector-link.is-active { border-color: var(--venture-purple); background: #f6efff; }
+.venture-home .eyebrow { color: var(--venture-purple); }
+.venture-home .eyebrow-dot { background: var(--venture-pink); }
+.venture-home .venture-hero h1 { color: var(--venture-deep-blue); }
+.venture-home .venture-hero-headline,
+.venture-home .section-heading h2,
+.venture-home .venture-about-content h2 { color: var(--venture-blue); background: var(--venture-gradient); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.venture-home .hero-lede,
+.venture-home .venture-promise,
+.venture-home .section-heading > p:not(.eyebrow),
+.venture-home .venture-about-content > p { color: var(--venture-deep-blue); }
+.venture-home .venture-promise svg { color: var(--venture-pink); }
+.venture-home .button-secondary { color: var(--venture-deep-purple); border-color: var(--venture-purple); background: #fff; }
+.venture-home .button-secondary:hover { border-color: var(--venture-pink); background: #f7efff; }
+.venture-home .venture-hero-art::before { background: linear-gradient(135deg, #d9efff 0%, #eee2ff 55%, #ffe7f7 77%, #fff0dc 100%); }
+.venture-home .venture-art-ring { border-color: #b7a1e9; }
+.venture-home .brand-feature-card { border-color: #c9b6ea; box-shadow: 0 9px 27px rgba(86,35,148,.07); }
+.venture-home .brand-feature-card:hover { border-color: var(--venture-purple); box-shadow: 0 16px 35px rgba(86,35,148,.16); }
+.venture-home .alexa-card { background: linear-gradient(140deg, #fff 12%, #e9f5ff 68%, #f4eaff 100%); }
+.venture-home .bharat-card { background: linear-gradient(140deg, #fff 12%, #f4eaff 65%, #fff0db 100%); }
+.venture-home .brand-feature-label,
+.venture-home .brand-feature-arrow,
+.venture-home .brand-feature-copy p { color: var(--venture-deep-purple); }
+.venture-home .brand-feature-copy h2,
+.venture-home .brand-feature-name { color: var(--venture-deep-blue); }
+.venture-home .text-link { color: var(--venture-purple); }
+.venture-home .text-link span { color: var(--venture-pink); }
+.venture-home .venture-about-section { border-top-color: #bca4e7; }
+.venture-home .venture-info-card { border-color: #c9b6ea; background: linear-gradient(150deg, #fff 40%, #f6efff 100%); }
+.venture-home .venture-info-card h3 { color: var(--venture-deep-blue); }
+.venture-home .venture-info-card > p:last-child { color: var(--venture-deep-purple); }
+.venture-home .site-footer { color: #fff; background: var(--venture-surface-gradient); }
+.venture-home .site-footer::before { background: var(--venture-gradient); }
+.venture-home .footer-about > p,
+.venture-home .footer-contact > p:not(.eyebrow),
+.venture-home .footer-bottom,
+.venture-home .footer-contact .eyebrow,
+.venture-home .footer-links .eyebrow { color: #fff; }
+.venture-home .footer-brand-link,
+.venture-home .footer-contact > a,
+.venture-home .footer-links > a { color: #fff; }
+.venture-home .footer-brand-link span,
+.venture-home .map-link span { color: #ffe18a; }
+.venture-home .footer-bottom { border-top-color: rgba(255,255,255,.5); }
+.venture-home .whatsapp-float { background: linear-gradient(110deg, var(--venture-cyan), var(--venture-purple)); }
+.venture-home .call-float { background: linear-gradient(110deg, var(--venture-blue), var(--venture-pink)); }
 
 @media (max-width: 950px) {
   .venture-hero, .brand-hero { min-height: auto; grid-template-columns: 1fr 1fr; gap: 24px; padding-block: 50px 58px; }
   .alexa-banner { min-height: 360px; grid-template-columns: 1fr 1fr; }
-  .alexa-banner-visual, .alexa-banner-image, .alexa-banner-visual > .brand-hero-artwork { min-height: 360px; }
+  .alexa-banner-visual, .alexa-banner-visual > .brand-hero-artwork { min-height: 360px; }
   .alexa-service-overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .venture-hero-art { min-height: 340px; }
   .brand-hero-artwork { min-height: 365px; }
@@ -439,10 +516,9 @@ img { display: block; max-width: 100%; }
   .alexa-home-hero { padding-top: 18px; }
   .alexa-banner { min-height: auto; grid-template-columns: 1fr; }
   .alexa-banner-visual { min-height: 250px; order: 0; }
-  .alexa-banner-image, .alexa-banner-visual > .brand-hero-artwork { min-height: 250px; }
+  .alexa-banner-visual > .brand-hero-artwork { min-height: 250px; }
   .alexa-banner-copy { padding: 25px 20px 27px; order: 1; }
   .alexa-banner-copy h1 { font-size: clamp(35px, 10vw, 48px); }
-  .alexa-banner-caption { top: 12px; bottom: auto; left: 12px; gap: 6px; padding: 8px; font-size: 8px; }
   .alexa-banner-controls { right: 12px; bottom: 12px; gap: 6px; padding: 4px; }
   .alexa-banner-arrow { width: 28px; height: 28px; }
   .alexa-service-overview { padding-block: 46px 49px; }
@@ -455,14 +531,21 @@ img { display: block; max-width: 100%; }
   .hero-actions { gap: 8px; margin-top: 22px; }
   .button { min-height: 45px; padding-inline: 15px; font-size: 11px; }
   .venture-promise { align-items: flex-start; max-width: 320px; font-size: 10px; line-height: 1.5; }
-  .venture-hero-art { min-height: 295px; }
-  .venture-hero-logo { width: min(245px, 68%); height: 240px; }
+  .venture-hero-art { min-height: 330px; }
+  .venture-showcase-slide { min-height: 330px; padding: 24px 12px 64px; }
+  .venture-showcase-logo-link { width: min(280px, 84%); height: 97px; }
+  .venture-showcase-kicker { margin-bottom: 8px; font-size: 8px; }
+  .venture-showcase-title { font-size: 12px; }
+  .venture-showcase-cards { gap: 5px; margin-top: 14px; }
+  .venture-showcase-card { min-height: 72px; gap: 5px; padding: 8px; }
+  .venture-showcase-card > img,
+  .venture-showcase-card > svg:not(.venture-showcase-card-arrow) { width: 22px; height: 22px; }
+  .venture-showcase-card span { font-size: 9px; }
+  .venture-showcase-card-arrow { top: 8px; right: 7px; font-size: 11px; }
+  .venture-showcase-controls { bottom: 11px; }
+  .venture-showcase-controls button { min-width: 64px; min-height: 28px; font-size: 8px; }
   .venture-art-ring { width: 215px; height: 215px; }
   .ring-two { width: 285px; height: 285px; }
-  .floating-label { padding: 8px 10px; font-size: 9px; }
-  .label-home { top: 10%; left: -1%; }
-  .label-digital { top: 17%; right: -1%; }
-  .label-local { right: 3%; bottom: 5%; }
   .brand-choice-section { padding-block: 7px 65px; }
   .section-heading-split { display: block; }
   .section-heading-split > p { margin-top: 12px !important; }

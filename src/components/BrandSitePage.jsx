@@ -49,6 +49,23 @@ function AlexaBanner({ site }) {
   const selectedIndex = activeIndex % slides.length;
   const slide = slides[selectedIndex];
   const image = slide.image_url;
+  const categories = site.categories || [];
+  const categoryCards = categories.slice(0, 4);
+  const headline = (slide.title || site.hero_title || site.name).trim();
+  const comma = headline.indexOf(",");
+  const words = headline.split(/\s+/);
+  const headlineLead = comma > 0 && comma < 28 ? headline.slice(0, comma) : words.slice(0, 2).join(" ");
+  const headlineRest = comma > 0 && comma < 28 ? headline.slice(comma + 1).trim() : words.slice(2).join(" ");
+  const visualTiles = [
+    ...(image ? [{ key: `banner-${slide.id}`, image_url: image, image_alt: slide.image_alt || headline, href: slide.button_url || "#services" }] : []),
+    ...categories.map((category) => ({
+      key: `category-${category.slug}`,
+      image_url: getCategoryImage(category),
+      image_alt: category.image_alt || category.name,
+      href: `/alexa/${category.slug}`,
+      category,
+    })),
+  ].slice(0, 4);
 
   useEffect(() => {
     if (slides.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
@@ -57,24 +74,48 @@ function AlexaBanner({ site }) {
   }, [slides.length]);
 
   return (
-    <section className="alexa-banner" aria-roledescription="carousel" aria-label="Alexa service banners">
-      <div className="alexa-banner-copy" aria-live="polite">
-        <p className="eyebrow"><span className="eyebrow-dot" /> {site.tagline || "Home services at your doorstep"}</p>
-        <h1>{slide.title}</h1>
-        <p className="hero-lede">{slide.body || site.hero_copy}</p>
+    <section className="alexa-banner" role="region" aria-roledescription="carousel" aria-label="Alexa service banners">
+      <div className="alexa-banner-copy">
+        <p className="eyebrow"><span className="eyebrow-dot" /> {site.tagline || site.name}</p>
+        <h1><span className="alexa-banner-headline-lead">{headlineLead}</span>{headlineRest && <span>{headlineRest}</span>}</h1>
+        <span className="alexa-banner-underline" aria-hidden="true" />
+        {(slide.body || site.hero_copy) && <p className="hero-lede">{slide.body || site.hero_copy}</p>}
+        <h2 className="alexa-banner-prompt">What can we help with?</h2>
+        <div className="alexa-banner-category-panel">
+          {categoryCards.length ? categoryCards.map((category) => {
+            const Icon = getCategoryVisual(category).icon;
+            return (
+              <a className="alexa-banner-category-card" href={`/alexa/${category.slug}`} key={category.slug}>
+                {getCategoryImage(category)
+                  ? <img src={getCategoryImage(category)} alt="" />
+                  : <Icon aria-hidden="true" />}
+                <span>{category.name}</span>
+              </a>
+            );
+          }) : <a className="alexa-banner-category-empty" href="#services">Explore Alexa services <FiArrowUpRight aria-hidden="true" /></a>}
+        </div>
         <div className="hero-actions">
           <a className="button button-primary" href={slide.button_url || "#services"}>{slide.button_label || "Browse services"} <FiArrowDown aria-hidden="true" /></a>
           <WhatsAppLink site={site} className="button button-secondary">Ask on WhatsApp <FiArrowUpRight aria-hidden="true" /></WhatsAppLink>
         </div>
-        <p className="service-area-note"><FiMapPin aria-hidden="true" /> Serving Hubballi–Dharwad, Karnataka</p>
       </div>
       <div className="alexa-banner-visual">
-        {image ? (
-          <img className="alexa-banner-image" src={image} alt={slide.image_alt || slide.title} />
+        {visualTiles.length ? (
+          <div className="alexa-banner-mosaic" key={slide.id}>
+            {visualTiles.map((tile) => {
+              const Icon = tile.category ? getCategoryVisual(tile.category).icon : FiHome;
+              return (
+                <a className="alexa-banner-mosaic-tile" href={tile.href} aria-label={tile.category ? `Explore ${tile.category.name}` : `Explore ${headline}`} key={tile.key}>
+                  {tile.image_url
+                    ? <img src={tile.image_url} alt={tile.image_alt} />
+                    : <span className="alexa-banner-mosaic-fallback"><Icon aria-hidden="true" /><span>{tile.category?.name || site.name}</span></span>}
+                </a>
+              );
+            })}
+          </div>
         ) : (
           <HeroArtwork site={{ ...site, hero_image_url: null }} />
         )}
-        <div className="alexa-banner-caption"><span>GH ALEXA</span><i /><span>Doorstep services</span><i /><span>Hubballi–Dharwad</span></div>
         {slides.length > 1 && (
           <div className="alexa-banner-controls" aria-label="Choose a banner">
             <button
