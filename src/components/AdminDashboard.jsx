@@ -59,9 +59,10 @@ const resources = [
   },
   {
     key: "banners", endpoint: "/admin/banners/", title: "Banners", singular: "banner", icon: FiImage, preview: "image_url",
-    description: "Manage homepage slides and category banners.", columns: ["title", "site", "category", "show_on_homepage", "is_active"],
+    description: "Hero shows in the first carousel; Promotion shows below it; Category shows above that service grid. Tick Show on homepage for Hero or Promotion.", columns: ["title", "site", "placement", "category", "is_active"],
     fields: [
       ["site", "Website", "relation:sites", true], ["category", "Category banner (optional)", "relation:categories"],
+      ["placement", "Where to show it", "choice:hero,promo,category", true],
       ["title", "Banner heading", "text", true], ["body", "Banner text", "textarea"],
       ["image", "Banner image", "image", false, "image_url"], ["image_alt", "Image description", "text"],
       ["button_label", "Button label", "text"], ["button_url", "Button destination", "text"],
@@ -89,9 +90,20 @@ const resources = [
       ["sort_order", "Display order", "number"], ["is_active", "Visible on the website", "boolean"],
     ],
   },
+  {
+    key: "reviews", endpoint: "/admin/reviews/", title: "Client reviews", singular: "review", icon: FiAward, preview: "image_url",
+    description: "Publish genuine customer reviews on the Alexa homepage.", columns: ["customer_name", "site", "service_name", "rating", "is_active"],
+    fields: [
+      ["site", "Website", "relation:sites", true], ["customer_name", "Customer name", "text", true],
+      ["service_name", "Service", "text"], ["location", "Location", "text"],
+      ["quote", "Review", "textarea", true], ["rating", "Rating (1 to 5)", "number", true],
+      ["image", "Customer image (optional)", "image", false, "image_url"], ["image_alt", "Image description", "text"],
+      ["sort_order", "Display order", "number"], ["is_active", "Visible on the website", "boolean"],
+    ],
+  },
 ];
 
-const disabledSections = new Set(["sections", "partners"]);
+const disabledSections = new Set(["sections"]);
 
 const navItems = [
   { key: "overview", label: "Overview", icon: FiGrid },
@@ -104,7 +116,7 @@ function displayName(type, item, data) {
   if (type === "categories") return `${data.sites?.find((site) => site.id === item.site)?.name || "Website"} / ${item.name}`;
   if (type === "subcategories") return `${displayName("categories", data.categories?.find((category) => category.id === item.category), data)} / ${item.name}`;
   if (type === "services") return `${displayName("subcategories", data.subcategories?.find((group) => group.id === item.subcategory), data)} / ${item.title}`;
-  return item.name || item.title || item.section_key || "Untitled";
+  return item.name || item.title || item.customer_name || item.section_key || "Untitled";
 }
 
 function groupPath(group, groups, categories) {
@@ -146,6 +158,8 @@ function initialValues(resource, item) {
     const value = item?.[name];
     if (type === "image") return [name, null];
     if (type === "boolean") return [name, item ? Boolean(value) : ["is_active", "is_published"].includes(name)];
+    if (type.startsWith("choice:")) return [name, value ?? type.slice(7).split(",")[0]];
+    if (name === "rating") return [name, value ?? 5];
     if (name === "sort_order") return [name, value ?? 0];
     return [name, value ?? ""];
   }));
