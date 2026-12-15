@@ -19,11 +19,9 @@
 .bharat-redesign .site-footer { background: linear-gradient(115deg, #123774 0%, #362276 58%, #6c236f 100%); }
 .bharat-redesign .site-footer::before { background: var(--bharat-rainbow); }
 
-.bharat-site-header { position: sticky; z-index: 40; top: 0; border-bottom: 1px solid #e9edf3; background: rgba(255,255,255,.96); backdrop-filter: blur(14px); }
-.bharat-site-header::before { display: block; height: 4px; background: var(--bharat-rainbow); content: ""; }
-.bharat-header-inner { display: flex; min-height: 82px; align-items: center; justify-content: space-between; gap: 32px; }
-.bharat-logo { display: inline-flex; flex: 0 1 220px; align-items: center; }
-.bharat-logo img { width: 100%; max-height: 66px; object-fit: contain; object-position: left center; }
+.bharat-site-header { position: sticky; z-index: 39; top: 85px; border-bottom: 1px solid #e9edf3; background: rgba(255,255,255,.97); backdrop-filter: blur(14px); }
+.bharat-site-header::before { display: block; height: 1px; background: #e9edf3; content: ""; }
+.bharat-header-inner { display: flex; min-height: 54px; align-items: center; justify-content: flex-end; gap: 14px; }
 .bharat-site-nav { display: flex; align-items: center; gap: 7px; }
 .bharat-site-nav a { position: relative; display: inline-flex; min-height: 46px; align-items: center; padding: 0 15px; color: #47556c; font-size: 13px; font-weight: 700; transition: color .18s ease, background .18s ease; }
 .bharat-site-nav a::after { position: absolute; right: 15px; bottom: 3px; left: 15px; height: 2px; transform: scaleX(0); transform-origin: left; background: var(--bharat-rainbow); content: ""; transition: transform .2s ease; }
@@ -212,6 +210,7 @@
 
 @media (max-width: 720px) {
   .bharat-redesign .page-container { width: min(100% - 36px, 560px); }
+  .bharat-site-header { top: 77px; }
   .bharat-header-inner { position: relative; min-height: 70px; gap: 14px; }
   .bharat-logo { flex-basis: 180px; }
   .bharat-logo img { max-height: 55px; }
@@ -286,6 +285,10 @@
   .bharat-service-area-top { grid-column: 1 / -1; }
   .bharat-service-group-panel { padding: 13px; }
   .bharat-services-contact-cta .bharat-button { width: 100%; }
+}
+
+@media (max-width: 640px) {
+  .bharat-site-header { top: 71px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

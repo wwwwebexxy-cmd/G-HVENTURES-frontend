@@ -14,12 +14,13 @@ import {
 import { whatsappUrl } from "../whatsapp.js";
 import { getCategoryImage, getCategoryVisual } from "./serviceVisuals.js";
 import FloatingContact from "./FloatingContact.jsx";
+import SiteHeader from "./SiteHeader.jsx";
 import SiteFooter from "./SiteFooter.jsx";
 import "../bharat-home.css";
 
 const HERO_IMAGE = "/images/generated/bharat/digital-center-hero.png";
 
-function BharatSiteHeader({ site, activeSection = "home" }) {
+function BharatSiteHeader({ activeSection = "home" }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const links = [
     ["Home", "home"],
@@ -31,9 +32,6 @@ function BharatSiteHeader({ site, activeSection = "home" }) {
   return (
     <header className="bharat-site-header">
       <div className="bharat-header-inner page-container">
-        <a className="bharat-logo" href="/bharat#home" aria-label="GH Bharat Digital Point home">
-          <img src={site.logo_url || "/brands/bharat.png"} alt={site.logo_alt || site.name} />
-        </a>
         <button
           className="bharat-menu-toggle"
           type="button"
@@ -149,11 +147,14 @@ function ContactCard({ href, icon: Icon, label, value }) {
   );
 }
 
-export function BharatPageHeader({ site, activeSection }) {
-  return <BharatSiteHeader site={site} activeSection={activeSection} />;
+export function BharatPageHeader({ site, brandSites, activeSection }) {
+  return <>
+    <SiteHeader activeBrand="bharat" categories={[]} site={site} brandSites={brandSites} />
+    <BharatSiteHeader activeSection={activeSection} />
+  </>;
 }
 
-export default function BharatHome({ site, initialSection = "home" }) {
+export default function BharatHome({ site, brandSites, initialSection = "home" }) {
   const categories = site.categories || [];
   const about = site.sections?.find((section) => section.section_key === "about");
   const contactMessage = whatsappUrl(site, "Hello, I would like to know more about GH Bharat Digital Point.");
@@ -167,7 +168,7 @@ export default function BharatHome({ site, initialSection = "home" }) {
 
   return (
     <div className="app-shell brand-bharat bharat-redesign">
-      <BharatSiteHeader site={site} activeSection={initialSection} />
+      <BharatPageHeader site={site} brandSites={brandSites} activeSection={initialSection} />
       <main>
         <section className="bharat-hero" id="home" aria-labelledby="bharat-hero-title">
           <HeroVisual categories={categories} />

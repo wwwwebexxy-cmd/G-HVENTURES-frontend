@@ -48,7 +48,7 @@ function PublicApp() {
     fetchSites(controller.signal)
       .then((contentList) => {
         const publishedSites = contentList.map((item) =>
-          ["alexa", "bharat"].includes(item.slug)
+          ["alexa", "bharat", "gh-ventures"].includes(item.slug)
             ? { ...item, logo_url: `/brands/${item.slug}.png` }
             : item
         );
@@ -121,11 +121,11 @@ function PublicApp() {
   if (!slug) return <VentureHome site={site} brandSites={brandSites} />;
 
   if (slug === "bharat" && categorySlug === "services" && serviceSegments.length === 0) {
-    return <BharatServicesPage site={site} />;
+    return <BharatServicesPage site={site} brandSites={brandSites} />;
   }
 
   if (slug === "bharat" && (!categorySlug || ["about", "contact"].includes(categorySlug)) && serviceSegments.length === 0) {
-    return <BharatHome site={site} initialSection={categorySlug || "home"} />;
+    return <BharatHome site={site} brandSites={brandSites} initialSection={categorySlug || "home"} />;
   }
 
   const activeCategory = site.categories?.find((item) => item.slug === categorySlug) || null;
@@ -138,7 +138,7 @@ function PublicApp() {
       "--brand-primary": slug === "alexa" ? "var(--venture-blue)" : site.primary_color,
       "--brand-accent": slug === "alexa" ? "var(--venture-pink)" : site.accent_color,
     }}>
-      {slug === "bharat" ? <BharatPageHeader site={site} /> : <SiteHeader
+      {slug === "bharat" ? <BharatPageHeader site={site} brandSites={brandSites} /> : <SiteHeader
         activeBrand={slug}
         activeCategorySlug={categorySlug}
         aboutPage={aboutPage}

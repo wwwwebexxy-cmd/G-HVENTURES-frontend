@@ -65,7 +65,7 @@ function ServiceArea({ site, category, index }) {
   );
 }
 
-export default function BharatServicesPage({ site }) {
+export default function BharatServicesPage({ site, brandSites }) {
   const categories = site.categories || [];
 
   useEffect(() => {
@@ -81,7 +81,7 @@ export default function BharatServicesPage({ site }) {
 
   return (
     <div className="app-shell brand-bharat bharat-redesign bharat-services-page">
-      <BharatPageHeader site={site} activeSection="services" />
+      <BharatPageHeader site={site} brandSites={brandSites} activeSection="services" />
       <main>
         <section className="bharat-services-page-hero">
           <div className="page-container bharat-services-page-hero-inner">
