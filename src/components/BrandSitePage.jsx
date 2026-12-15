@@ -436,7 +436,11 @@ function PartnerBrands({ brands, site, heading = "Brands we repair.", eyebrow = 
   );
 }
 
-function AlexaCategoryPage({ site, category, openSubcategory, onOpenSubcategory }) {
+function countGroupServices(group) {
+  return (group.services?.length || 0) + (group.children || []).reduce((total, child) => total + countGroupServices(child), 0);
+}
+
+function AlexaCategoryPage({ site, category }) {
   const image = getCategoryImage(category);
   const visual = getCategoryVisual(category);
   const Icon = visual.icon;
@@ -462,37 +466,37 @@ function AlexaCategoryPage({ site, category, openSubcategory, onOpenSubcategory 
             </WhatsAppLink>
           </div>
         </div>
-        <div className="alexa-category-hero-photo">
-          {image ? <img src={image} alt={category.image_alt || category.name} /> : <Icon aria-hidden="true" />}
-          <div className="alexa-category-photo-note"><span className="alexa-photo-icon"><Icon aria-hidden="true" /></span><span><small>GH ALEXA SERVICE</small><strong>{category.name}</strong></span></div>
+        <div className="alexa-category-hero-groups" aria-label={`Featured ${category.name} service groups`}>
+          {category.subcategories?.slice(0, 4).map((group) => {
+            const GroupIcon = getSubcategoryIcon(group.name);
+            return <a href={groupDetailPath(site.slug, category.slug, [group])} key={group.slug}>
+              <span>{group.image_url ? <img src={group.image_url} alt={group.image_alt || group.name} /> : <GroupIcon aria-hidden="true" />}</span>
+              <strong>{group.name}</strong>
+              <FiArrowUpRight aria-hidden="true" />
+            </a>;
+          })}
+          {!category.subcategories?.length && (image ? <img className="alexa-category-hero-fallback" src={image} alt={category.image_alt || category.name} /> : <Icon className="alexa-category-hero-fallback" aria-hidden="true" />)}
         </div>
       </section>
 
       <CategoryBannerCarousel banners={category.banners} categoryName={category.name} categorySlug={category.slug} />
 
-      {category.subcategories?.length > 0 && (
-        <section className="alexa-category-shortcuts page-container" aria-label={`Popular ${category.name} service groups`}>
-          <div className="alexa-category-shortcuts-title"><p className="eyebrow">EXPLORE SERVICE GROUPS</p><span>{category.subcategories.length} groups</span></div>
-          <div className="alexa-category-shortcuts-list">
-            {category.subcategories.slice(0, 6).map((subcategory) => {
-              const SubcategoryIcon = getCategoryVisual(category).icon;
-              return (
-                <a
-                  href={groupDetailPath(site.slug, category.slug, [subcategory])}
-                  className="alexa-category-shortcut"
-                  key={subcategory.slug}
-                >
-                  <span><SubcategoryIcon aria-hidden="true" /></span>
-                  <strong>{subcategory.name}</strong>
-                  <FiArrowUpRight aria-hidden="true" />
-                </a>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
-      <ServiceCatalog site={{ ...site, categories: [category] }} openSubcategory={openSubcategory} onOpenSubcategory={onOpenSubcategory} />
+      <section className="alexa-category-directory page-container" id="catalog" aria-labelledby="alexa-category-directory-title">
+        <div className="section-heading section-heading-split">
+          <div><p className="eyebrow">{category.name.toUpperCase()}</p><h2 id="alexa-category-directory-title">Explore {category.name.toLowerCase()} services.</h2></div>
+          <p>Choose a service group to view repair, installation and care options.</p>
+        </div>
+        {category.subcategories?.length ? <div className="alexa-category-directory-grid">
+          {category.subcategories.map((group) => {
+            const GroupIcon = getSubcategoryIcon(group.name);
+            const total = countGroupServices(group);
+            return <a className="alexa-category-directory-card" href={groupDetailPath(site.slug, category.slug, [group])} key={group.slug}>
+              <span className="alexa-category-directory-image">{group.image_url ? <img src={group.image_url} alt={group.image_alt || group.name} loading="lazy" /> : <GroupIcon aria-hidden="true" />}</span>
+              <span className="alexa-category-directory-copy"><small>{total ? `${total} service option${total === 1 ? "" : "s"}` : category.name}</small><strong>{group.name}</strong><span>{group.description || `Explore available ${group.name.toLowerCase()} services and choose the right option.`}</span><span className="alexa-category-directory-action">View service details <FiArrowUpRight aria-hidden="true" /></span></span>
+            </a>;
+          })}
+        </div> : <p className="empty-services">Service groups can be added from the G&amp;H VENTURES dashboard.</p>}
+      </section>
 
       <section className="alexa-category-assurance content-section">
         <div className="page-container">
@@ -571,7 +575,7 @@ function FranchiseBlock({ site }) {
   );
 }
 
-export default function BrandSitePage({ site, category = null, serviceRoute = null, groupRoute = null, openSubcategory, onOpenSubcategory }) {
+export default function BrandSitePage({ site, category = null, serviceRoute = null, groupRoute = null, aboutPage = false, openSubcategory, onOpenSubcategory }) {
   if (serviceRoute) {
     return <ServiceDetailPage site={site} serviceRoute={serviceRoute} />;
   }
@@ -580,10 +584,19 @@ export default function BrandSitePage({ site, category = null, serviceRoute = nu
     return <ServiceGroupPage site={site} groupRoute={groupRoute} />;
   }
 
+  if (aboutPage) {
+    return <main className="brand-site-page alexa-about-page">
+      <section className="alexa-about-hero page-container"><p className="eyebrow">GH ALEXA</p><h1>Care for your home, made simpler.</h1><p>{site.hero_copy || "Explore appliance care, beauty, home care and handyman services from GH Alexa."}</p><a className="button button-primary" href="/alexa">Explore our services <FiArrowUpRight aria-hidden="true" /></a></section>
+      <AboutBlock site={site} />
+      <HowItWorks site={site} />
+      <PartnerBrands site={site} brands={site.partner_brands?.filter((brand) => brand.kind === "repair")} />
+    </main>;
+  }
+
   if (category) {
     return (
       <main className="brand-site-page">
-        <AlexaCategoryPage site={site} category={category} openSubcategory={openSubcategory} onOpenSubcategory={onOpenSubcategory} />
+        <AlexaCategoryPage site={site} category={category} />
       </main>
     );
   }

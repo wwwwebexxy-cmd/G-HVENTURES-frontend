@@ -87,7 +87,6 @@ export default function ServiceGroupPage({ site, groupRoute }) {
   const groupEnquiry = whatsappUrl(site, `Hello, I would like to enquire about ${group.name} services in Hubballi–Dharwad.`);
   const whySection = site.sections?.find((item) => item.section_key === "why-choose-us");
   const processSection = site.sections?.find((item) => item.section_key === "service-process");
-  const featureBanner = category.banners?.find((banner) => banner.image_url);
 
   function selectTab(key) {
     setActiveKey(key);
@@ -111,8 +110,6 @@ export default function ServiceGroupPage({ site, groupRoute }) {
         </div>
         <div className="alexa-group-hero-image">{group.image_url ? <img src={group.image_url} alt={group.image_alt || group.name} /> : <Icon aria-hidden="true" />}</div>
       </header>
-
-      {featureBanner && <a className="service-detail-feature-banner alexa-group-feature-banner" href={categoryHref}><img src={featureBanner.image_url} alt={featureBanner.image_alt || featureBanner.title} /><span>{featureBanner.title}</span></a>}
 
       <div className="alexa-group-layout">
         <aside className="alexa-group-left" aria-label={`${group.name} service types`}>

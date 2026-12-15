@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { FiArrowUpRight, FiChevronDown, FiMenu, FiX } from "react-icons/fi";
+import { FiArrowUpRight, FiChevronDown, FiGrid, FiHome, FiInfo, FiMenu, FiX } from "react-icons/fi";
 import { subcategoryAnchor, subcategoryKey } from "../catalogTree.js";
 import { getCategoryImage, getCategoryVisual } from "./serviceVisuals.js";
 
@@ -47,7 +47,7 @@ function ServiceGroupLinks({ activeBrand, category, nodes = [], path = [], onSel
   });
 }
 
-export default function SiteHeader({ activeBrand = null, activeCategorySlug = null, categories = [], onSubcategorySelect, site, brandSites }) {
+export default function SiteHeader({ activeBrand = null, activeCategorySlug = null, aboutPage = false, categories = [], onSubcategorySelect, site, brandSites }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [expandedCategory, setExpandedCategory] = useState(null);
   const homeHref = activeBrand ? `/${activeBrand}` : "/";
@@ -61,7 +61,7 @@ export default function SiteHeader({ activeBrand = null, activeCategorySlug = nu
 
   useEffect(() => {
     const closeCategoryMenu = (event) => {
-      if (!event.target.closest(".category-menu")) setExpandedCategory(null);
+      if (!event.target.closest(".category-menu, .alexa-services-menu")) setExpandedCategory(null);
     };
     document.addEventListener("click", closeCategoryMenu);
     return () => document.removeEventListener("click", closeCategoryMenu);
@@ -92,6 +92,23 @@ export default function SiteHeader({ activeBrand = null, activeCategorySlug = nu
         )}
       </div>
       {activeBrand && categories.length > 0 && (
+        activeBrand === "alexa" ? (
+          <div className={`category-nav-wrap alexa-primary-nav-wrap${mobileMenuOpen ? " is-open" : ""}`}>
+            <nav id="service-category-nav" className="category-nav alexa-primary-nav page-container" aria-label="Alexa pages">
+              <a className={`alexa-primary-link${!activeCategorySlug ? " is-active" : ""}`} href="/alexa" aria-current={!activeCategorySlug ? "page" : undefined} onClick={() => setMobileMenuOpen(false)}><FiHome aria-hidden="true" />Home</a>
+              <a className={`alexa-primary-link${aboutPage ? " is-active" : ""}`} href="/alexa/about" aria-current={aboutPage ? "page" : undefined} onClick={() => setMobileMenuOpen(false)}><FiInfo aria-hidden="true" />About</a>
+              <div className={`alexa-services-menu${expandedCategory === "services" ? " is-open" : ""}`}>
+                <button className={`alexa-primary-link alexa-services-trigger${activeCategorySlug && !aboutPage ? " is-active" : ""}`} type="button" aria-expanded={expandedCategory === "services"} aria-controls="alexa-services-panel" onClick={() => setExpandedCategory((current) => current === "services" ? null : "services")}><FiGrid aria-hidden="true" />Services<FiChevronDown className="alexa-services-chevron" aria-hidden="true" /></button>
+                <div className="alexa-services-panel" id="alexa-services-panel" hidden={expandedCategory !== "services"}>
+                  {categories.map((category) => {
+                    const Icon = getCategoryVisual(category).icon;
+                    return <a href={`/alexa/${category.slug}`} key={category.slug} onClick={() => { setMobileMenuOpen(false); setExpandedCategory(null); }}><span><Icon aria-hidden="true" /></span><strong>{category.name}</strong><FiArrowUpRight aria-hidden="true" /></a>;
+                  })}
+                </div>
+              </div>
+            </nav>
+          </div>
+        ) : (
         <div className={`category-nav-wrap${mobileMenuOpen ? " is-open" : ""}`}>
           <nav id="service-category-nav" className="category-nav page-container" aria-label="Service categories">
             {categories.map((category) => {
@@ -159,6 +176,7 @@ export default function SiteHeader({ activeBrand = null, activeCategorySlug = nu
             </a>
           </nav>
         </div>
+        )
       )}
     </header>
   );

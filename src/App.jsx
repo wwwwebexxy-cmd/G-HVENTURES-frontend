@@ -45,9 +45,14 @@ function PublicApp() {
     const siteSlug = slug || "gh-ventures";
     fetchSites(controller.signal)
       .then((contentList) => {
-        const content = contentList.find((item) => item.slug === siteSlug);
+        const publishedSites = contentList.map((item) =>
+          ["alexa", "bharat"].includes(item.slug)
+            ? { ...item, logo_url: `/brands/${item.slug}.png` }
+            : item
+        );
+        const content = publishedSites.find((item) => item.slug === siteSlug);
         if (!content) throw new Error(`No published site exists for ${siteSlug}`);
-        setBrandSites(Object.fromEntries(contentList.map((item) => [item.slug, item])));
+        setBrandSites(Object.fromEntries(publishedSites.map((item) => [item.slug, item])));
         setSite(content);
         setHasLoadError(false);
         const selectedCategory = content.categories?.find((item) => item.slug === categorySlug);
@@ -57,6 +62,8 @@ function PublicApp() {
           ? `${selectedService.title} | ${selectedCategory.name} | ${content.name}`
           : selectedGroup
             ? `${selectedGroup.name} Services | ${content.name}`
+          : slug === "alexa" && categorySlug === "about"
+            ? `About | ${content.name}`
           : selectedCategory
             ? `${selectedCategory.name} | ${content.name}`
           : slug
@@ -110,6 +117,7 @@ function PublicApp() {
   if (!slug) return <VentureHome site={site} brandSites={brandSites} />;
 
   const activeCategory = site.categories?.find((item) => item.slug === categorySlug) || null;
+  const aboutPage = slug === "alexa" && categorySlug === "about";
   const serviceRoute = slug === "alexa" ? findServiceRoute(activeCategory, serviceSegments) : null;
   const groupRoute = slug === "alexa" && !serviceRoute ? findGroupRoute(activeCategory, serviceSegments) : null;
 
@@ -121,6 +129,7 @@ function PublicApp() {
       <SiteHeader
         activeBrand={slug}
         activeCategorySlug={categorySlug}
+        aboutPage={aboutPage}
         categories={site.categories}
         onSubcategorySelect={(selection) => setOpenSubcategory((previous) => {
           const next = new Set(previous);
@@ -137,6 +146,7 @@ function PublicApp() {
         category={activeCategory}
         serviceRoute={serviceRoute}
         groupRoute={groupRoute}
+        aboutPage={aboutPage}
         openSubcategory={openSubcategory}
         onOpenSubcategory={toggleSubcategory}
       />
