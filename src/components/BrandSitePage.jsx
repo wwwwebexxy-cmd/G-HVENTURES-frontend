@@ -231,6 +231,9 @@ function AlexaServiceOverview({ categories, site }) {
           const image = getCategoryImage(category);
           const visual = getCategoryVisual(category);
           const Icon = visual.icon;
+          const homepageGroups = category.subcategories?.filter((node) =>
+            category.slug !== "appliance-care" || node.slug !== "annual-maintenance"
+          ) || [];
           const categoryBanners = category.banners?.length ? category.banners.map((banner) => ({ ...banner, image_url: banner.image_url || image })) : [{
             id: `category-cover-${category.id}`,
             title: category.hero_title || category.name,
@@ -247,9 +250,9 @@ function AlexaServiceOverview({ categories, site }) {
                   <div><p className="eyebrow">GH ALEXA · SERVICES</p><h2>{category.name}</h2>{category.description && <p>{category.description}</p>}</div>
                   <a className="service-card-detail" href={`/${site.slug}/${category.slug}`}>View all services <FiArrowUpRight aria-hidden="true" /></a>
                 </header>
-                {category.subcategories?.length ? (
+                {homepageGroups.length ? (
                   <div className="alexa-group-card-grid">
-                    {category.subcategories.map((node) => {
+                    {homepageGroups.map((node) => {
                       const groupImage = node.image_url || node.services?.find((item) => item.image_url)?.image_url;
                       const GroupIcon = getSubcategoryIcon(node.name) || Icon;
                       return <a className="alexa-group-card" href={groupDetailPath(site.slug, category.slug, [node])} key={node.slug}>
@@ -258,7 +261,7 @@ function AlexaServiceOverview({ categories, site }) {
                       </a>;
                     })}
                   </div>
-                ) : <p className="empty-services">Services are being added.</p>}
+                ) : !category.subcategories?.length ? <p className="empty-services">Services are being added.</p> : null}
               </div>
               {category.icon_key === "beauty" && <PartnerBrands site={site} brands={site.partner_brands?.filter((brand) => brand.kind === "service")} heading="Our premium brands." eyebrow="PREMIUM BRANDS" description="Brands and partners working with GH Alexa." />}
             </section>
