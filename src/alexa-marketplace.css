@@ -98,7 +98,7 @@
 .brand-alexa .alexa-banner-category-panel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 21px; border: 1px solid #edf0f3; border-radius: 20px; background: #fff; box-shadow: 0 17px 35px rgba(17,40,69,.12); }
 .brand-alexa .alexa-banner-category-card { display: flex; min-width: 0; min-height: 147px; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 13px 9px; border: 1px solid #eef1f4; border-radius: 13px; color: var(--alexa-ink); background: #fff; box-shadow: 0 5px 12px rgba(22,45,71,.08); text-align: center; transition: transform .18s ease, border-color .18s ease; }
 .brand-alexa .alexa-banner-category-card:hover { transform: translateY(-3px); border-color: var(--alexa-red); }
-.brand-alexa .alexa-banner-category-card img { width: 76px; height: 75px; border-radius: 9px; object-fit: cover; }
+.brand-alexa .alexa-banner-category-card img { width: 76px; height: 75px; border-radius: 9px; object-fit: contain; }
 .brand-alexa .alexa-banner-category-card > svg { width: 41px; height: 41px; margin: 16px 0; color: var(--alexa-red); }
 .brand-alexa .alexa-banner-category-card span { font-size: 11px; font-weight: 700; line-height: 1.35; }
 .brand-alexa .alexa-banner-category-empty { display: inline-flex; align-items: center; gap: 8px; color: var(--alexa-navy); font-size: 13px; font-weight: 700; }

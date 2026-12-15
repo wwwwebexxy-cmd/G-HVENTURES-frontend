@@ -5,6 +5,7 @@ import FloatingContact from "./components/FloatingContact.jsx";
 import SiteHeader from "./components/SiteHeader.jsx";
 import SiteFooter from "./components/SiteFooter.jsx";
 import VentureHome from "./components/VentureHome.jsx";
+import BharatHome, { BharatPageHeader } from "./components/BharatHome.jsx";
 import AdminDashboard from "./components/AdminDashboard.jsx";
 import { findGroupRoute, findServiceRoute, findSubcategoryPath, subcategoryKey } from "./catalogTree.js";
 
@@ -64,6 +65,8 @@ function PublicApp() {
             ? `${selectedGroup.name} Services | ${content.name}`
           : slug === "alexa" && categorySlug === "about"
             ? `About | ${content.name}`
+          : slug === "bharat" && ["about", "services", "contact"].includes(categorySlug)
+            ? `${categorySlug[0].toUpperCase()}${categorySlug.slice(1)} | ${content.name}`
           : selectedCategory
             ? `${selectedCategory.name} | ${content.name}`
           : slug
@@ -116,6 +119,10 @@ function PublicApp() {
 
   if (!slug) return <VentureHome site={site} brandSites={brandSites} />;
 
+  if (slug === "bharat" && (!categorySlug || ["about", "services", "contact"].includes(categorySlug)) && serviceSegments.length === 0) {
+    return <BharatHome site={site} initialSection={categorySlug || "home"} />;
+  }
+
   const activeCategory = site.categories?.find((item) => item.slug === categorySlug) || null;
   const aboutPage = slug === "alexa" && categorySlug === "about";
   const serviceRoute = slug === "alexa" ? findServiceRoute(activeCategory, serviceSegments) : null;
@@ -126,7 +133,7 @@ function PublicApp() {
       "--brand-primary": slug === "alexa" ? "var(--venture-blue)" : site.primary_color,
       "--brand-accent": slug === "alexa" ? "var(--venture-pink)" : site.accent_color,
     }}>
-      <SiteHeader
+      {slug === "bharat" ? <BharatPageHeader site={site} /> : <SiteHeader
         activeBrand={slug}
         activeCategorySlug={categorySlug}
         aboutPage={aboutPage}
@@ -140,7 +147,7 @@ function PublicApp() {
         })}
         site={site}
         brandSites={brandSites}
-      />
+      />}
       <BrandSitePage
         site={site}
         category={activeCategory}

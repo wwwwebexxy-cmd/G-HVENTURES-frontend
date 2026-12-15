@@ -1,0 +1,218 @@
+.brand-bharat {
+  --bharat-navy: #123774;
+  --bharat-ink: #172b4c;
+  --bharat-muted: #68758b;
+  --bharat-blue: #174dcc;
+  --bharat-cyan: #078ed8;
+  --bharat-purple: #7336bd;
+  --bharat-pink: #c82492;
+  --bharat-orange: #e87318;
+  --bharat-rainbow: linear-gradient(105deg, #174dcc 0%, #078ed8 25%, #7336bd 52%, #c82492 77%, #e87318 100%);
+}
+
+.bharat-redesign {
+  color: var(--bharat-ink);
+  background: #fff;
+}
+
+.bharat-redesign .page-container { width: min(1200px, calc(100% - 56px)); }
+.bharat-redesign .site-footer { background: linear-gradient(115deg, #123774 0%, #362276 58%, #6c236f 100%); }
+.bharat-redesign .site-footer::before { background: var(--bharat-rainbow); }
+
+.bharat-site-header { position: sticky; z-index: 40; top: 0; border-bottom: 1px solid #e9edf3; background: rgba(255,255,255,.96); backdrop-filter: blur(14px); }
+.bharat-site-header::before { display: block; height: 4px; background: var(--bharat-rainbow); content: ""; }
+.bharat-header-inner { display: flex; min-height: 82px; align-items: center; justify-content: space-between; gap: 32px; }
+.bharat-logo { display: inline-flex; flex: 0 1 220px; align-items: center; }
+.bharat-logo img { width: 100%; max-height: 66px; object-fit: contain; object-position: left center; }
+.bharat-site-nav { display: flex; align-items: center; gap: 7px; }
+.bharat-site-nav a { position: relative; display: inline-flex; min-height: 46px; align-items: center; padding: 0 15px; color: #47556c; font-size: 13px; font-weight: 700; transition: color .18s ease, background .18s ease; }
+.bharat-site-nav a::after { position: absolute; right: 15px; bottom: 3px; left: 15px; height: 2px; transform: scaleX(0); transform-origin: left; background: var(--bharat-rainbow); content: ""; transition: transform .2s ease; }
+.bharat-site-nav a:hover, .bharat-site-nav a.is-active { color: var(--bharat-navy); }
+.bharat-site-nav a:hover::after, .bharat-site-nav a.is-active::after { transform: scaleX(1); }
+.bharat-menu-toggle { display: none; width: 42px; height: 42px; place-items: center; border: 1px solid #e2e7ef; border-radius: 5px; color: var(--bharat-navy); background: #fff; cursor: pointer; font-size: 20px; }
+
+.bharat-hero { position: relative; display: flex; min-height: max(620px, calc(100svh - 86px)); align-items: stretch; overflow: hidden; isolation: isolate; scroll-margin-top: 86px; background: #102552; }
+.bharat-hero-inner { position: relative; z-index: 2; display: flex; align-items: center; padding-block: 70px 86px; }
+.bharat-hero-copy { position: relative; z-index: 1; width: min(100%, 650px); padding-block: 18px; }
+.bharat-hero .bharat-eyebrow { color: rgba(255,255,255,.88); }
+.bharat-eyebrow { display: flex; align-items: center; gap: 9px; margin: 0 0 17px; color: var(--bharat-purple); font-size: 10px; font-weight: 800; letter-spacing: .16em; line-height: 1.4; text-transform: uppercase; }
+.bharat-eyebrow > span { display: inline-block; width: 22px; height: 2px; flex: 0 0 auto; background: var(--bharat-rainbow); }
+.bharat-hero h1 { max-width: 640px; margin: 0; color: #fff; font: 800 clamp(44px, 6.2vw, 78px)/1.03 Manrope, "DM Sans", sans-serif; letter-spacing: -.055em; text-wrap: balance; }
+.bharat-hero-lede { max-width: 510px; margin: 22px 0 0; color: rgba(255,255,255,.84); font-size: 16px; line-height: 1.75; }
+.bharat-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 29px; }
+.bharat-button { display: inline-flex; min-height: 49px; align-items: center; justify-content: center; gap: 11px; padding: 0 18px; border: 1px solid transparent; border-radius: 5px; font-size: 12px; font-weight: 800; transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
+.bharat-button:hover { transform: translateY(-2px); }
+.bharat-button-primary { color: #fff; background: var(--bharat-rainbow); box-shadow: 0 8px 18px rgba(62,59,152,.18); }
+.bharat-button-primary:hover { box-shadow: 0 11px 22px rgba(62,59,152,.26); }
+.bharat-button-light { color: #fff; border-color: rgba(255,255,255,.58); background: rgba(15,32,67,.35); backdrop-filter: blur(8px); }
+.bharat-button-light:hover { border-color: #fff; background: rgba(255,255,255,.14); }
+.bharat-hero-location { display: flex; align-items: flex-start; gap: 8px; max-width: 390px; margin: 22px 0 0; color: rgba(255,255,255,.78); font-size: 11px; line-height: 1.5; }
+.bharat-hero-location svg { flex: 0 0 auto; margin-top: 1px; color: #ffb24b; }
+.bharat-scroll-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 34px; color: rgba(255,255,255,.8); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.bharat-scroll-link svg { color: #fff; animation: bharat-nudge-down 1.7s ease-in-out infinite; }
+.bharat-hero-visual { position: absolute; z-index: 0; inset: 0; min-width: 0; min-height: 0; }
+.bharat-hero-glow { display: none; }
+.bharat-hero-photo { position: absolute; inset: 0; margin: 0; overflow: hidden; border: 0; border-radius: 0; background: #f3f5f9; box-shadow: none; animation: bharat-photo-enter .7s ease both; }
+.bharat-hero-photo::after { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(9,23,54,.82) 0%, rgba(11,27,61,.7) 37%, rgba(11,27,61,.38) 70%, rgba(11,27,61,.2) 100%), linear-gradient(0deg, rgba(8,20,47,.36), transparent 40%); content: ""; pointer-events: none; }
+.bharat-hero-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 58% center; }
+.bharat-hero-photo figcaption { position: absolute; z-index: 1; right: 28px; bottom: 25px; display: inline-flex; align-items: center; gap: 9px; padding: 10px 13px; border: 1px solid rgba(255,255,255,.35); border-radius: 4px; color: #fff; background: rgba(18,36,67,.48); backdrop-filter: blur(10px); font-size: 11px; font-weight: 700; }
+.bharat-live-dot { width: 7px; height: 7px; border-radius: 50%; background: #ffbd45; box-shadow: 0 0 0 4px rgba(255,189,69,.2); }
+.bharat-hero-stamp { position: absolute; z-index: 2; top: 34px; right: clamp(22px, 5vw, 72px); display: grid; width: 108px; height: 108px; align-content: center; justify-items: center; border: 4px solid rgba(255,255,255,.9); border-radius: 50%; color: #fff; background: var(--bharat-rainbow); box-shadow: 0 12px 26px rgba(8,18,42,.23); transform: rotate(8deg); animation: bharat-stamp-float 4s ease-in-out infinite; }
+.bharat-hero-stamp span { font-size: 7px; font-weight: 800; letter-spacing: .2em; }
+.bharat-hero-stamp strong { margin-top: 4px; font-size: 10px; line-height: 1.08; letter-spacing: .05em; text-align: center; }
+.bharat-hero-dots { position: absolute; z-index: 2; right: 30px; bottom: 78px; display: flex; align-items: center; gap: 7px; }
+.bharat-hero-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 99px; background: #c6ccda; cursor: pointer; transition: width .2s ease, background .2s ease; }
+.bharat-hero-dots button.is-active { width: 25px; background: var(--bharat-purple); }
+
+.bharat-facts { position: relative; z-index: 3; border-block: 1px solid #edf0f5; background: linear-gradient(95deg, #fbfcff, #fff 35%, #fffafd); }
+.bharat-facts-inner { display: grid; min-height: 108px; grid-template-columns: 1fr 1px 1fr 1px 1fr; align-items: center; gap: clamp(14px, 4vw, 42px); }
+.bharat-facts-inner > div { display: grid; grid-template-columns: 42px auto; align-items: center; column-gap: 12px; }
+.bharat-facts-mark { display: grid; width: 40px; height: 40px; grid-row: span 2; place-items: center; border-radius: 50%; color: var(--bharat-purple); background: linear-gradient(135deg, #edf3ff, #fbecf7); font-size: 17px; }
+.bharat-facts-inner strong { align-self: end; color: var(--bharat-navy); font: 800 18px/1.2 Manrope, sans-serif; }
+.bharat-facts-inner small { align-self: start; margin-top: 3px; color: #788599; font-size: 10px; }
+.bharat-facts-divider { width: 1px; height: 38px; background: #e4e8f0; }
+
+.bharat-about { display: grid; grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr); align-items: center; gap: clamp(42px, 7vw, 94px); padding-block: 103px 108px; scroll-margin-top: 112px; }
+.bharat-about-art { position: relative; min-height: 405px; }
+.bharat-about-art::before { position: absolute; top: 22px; right: 28px; bottom: -20px; left: -18px; border: 1px solid transparent; border-radius: 9px; background: linear-gradient(#fff,#fff) padding-box, var(--bharat-rainbow) border-box; content: ""; }
+.bharat-about-art > img { position: absolute; inset: 0 0 0 18px; width: calc(100% - 18px); height: 100%; border-radius: 8px; object-fit: cover; }
+.bharat-about-art-label { position: absolute; right: -19px; bottom: 24px; display: grid; min-width: 205px; grid-template-columns: 42px 1fr; align-items: center; gap: 12px; padding: 15px 17px; border: 1px solid #edf0f5; border-radius: 5px; background: #fff; box-shadow: 0 12px 30px rgba(28,44,76,.1); }
+.bharat-about-art-label > span { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 50%; color: #fff; background: var(--bharat-rainbow); font-size: 11px; font-weight: 800; }
+.bharat-about-art-label strong { color: var(--bharat-navy); font-size: 12px; line-height: 1.45; }
+.bharat-about-art-spark { position: absolute; top: -23px; left: 0; color: var(--bharat-orange); font-size: 47px; }
+.bharat-about-copy h2, .bharat-section-heading h2, .bharat-clients-content h2, .bharat-contact-heading h2 { margin: 0; color: var(--bharat-ink); font: 800 clamp(31px, 4vw, 48px)/1.12 Manrope, "DM Sans", sans-serif; letter-spacing: -.045em; }
+.bharat-about-copy > p:not(.bharat-eyebrow) { margin: 20px 0 0; color: var(--bharat-muted); font-size: 14px; line-height: 1.85; }
+.bharat-text-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 22px; color: var(--bharat-purple); font-size: 12px; font-weight: 800; }
+.bharat-text-link svg { transition: transform .18s ease; }
+.bharat-text-link:hover svg { transform: translateX(4px); }
+.bharat-about-values { display: grid; gap: 11px; margin-top: 29px; padding-top: 23px; border-top: 1px solid #e9edf3; }
+.bharat-about-values span { display: inline-flex; align-items: center; gap: 10px; color: #536178; font-size: 11px; font-weight: 700; }
+.bharat-about-values svg { color: var(--bharat-cyan); font-size: 15px; }
+
+.bharat-services { padding-block: 88px 96px; background: #f8f9fc; scroll-margin-top: 100px; }
+.bharat-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 34px; margin-bottom: 32px; }
+.bharat-section-heading h2 em { color: var(--bharat-purple); font-style: normal; }
+.bharat-section-heading > p { max-width: 365px; margin: 0 0 4px; color: var(--bharat-muted); font-size: 13px; line-height: 1.75; }
+.bharat-service-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 17px; }
+.bharat-service-card { display: flex; min-width: 0; min-height: 354px; flex-direction: column; overflow: hidden; border: 1px solid #e8ebf2; border-radius: 6px; color: inherit; background: #fff; transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease; }
+.bharat-service-card:hover, .bharat-service-card:focus-visible { transform: translateY(-5px); border-color: #c6b5e3; box-shadow: 0 16px 35px rgba(32,49,84,.1); }
+.bharat-service-image { position: relative; display: grid; height: 174px; flex: 0 0 174px; place-items: center; overflow: hidden; background: linear-gradient(135deg, #f0f4ff, #fff3f8 70%, #fff7eb); }
+.bharat-service-image::after { position: absolute; inset: 48% 0 0; background: linear-gradient(180deg, transparent, rgba(17,37,69,.12)); content: ""; }
+.bharat-service-image img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+.bharat-service-card:hover .bharat-service-image img { transform: scale(1.045); }
+.bharat-service-image > svg { color: var(--bharat-purple); font-size: 49px; }
+.bharat-service-number { position: absolute; z-index: 1; top: 11px; left: 12px; display: grid; width: 29px; height: 29px; place-items: center; border: 1px solid rgba(255,255,255,.8); border-radius: 50%; color: #fff; background: rgba(18,42,78,.5); backdrop-filter: blur(8px); font-size: 9px; font-weight: 800; }
+.bharat-service-copy { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 9px; padding: 17px 17px 18px; }
+.bharat-service-copy > strong { color: var(--bharat-ink); font: 800 16px/1.3 Manrope, sans-serif; }
+.bharat-service-copy > span:not(.bharat-service-link) { display: -webkit-box; overflow: hidden; color: #748095; font-size: 10px; line-height: 1.6; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.bharat-service-link { display: inline-flex; align-items: center; gap: 7px; margin-top: auto; padding-top: 8px; color: var(--bharat-purple); font-size: 10px; font-weight: 800; }
+.bharat-service-link svg { transition: transform .18s ease; }
+.bharat-service-card:hover .bharat-service-link svg { transform: translate(2px,-2px); }
+.bharat-empty-services { padding: 25px; border: 1px dashed #cdd5e1; color: var(--bharat-muted); text-align: center; }
+
+.bharat-clients { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); align-items: center; gap: clamp(45px, 8vw, 100px); padding-block: 104px 108px; scroll-margin-top: 105px; }
+.bharat-clients-photo { position: relative; min-height: 365px; overflow: hidden; border-radius: 8px; background: #edf2fa; }
+.bharat-clients-photo::after { position: absolute; inset: 50% 0 0; background: linear-gradient(transparent, rgba(14,30,56,.5)); content: ""; }
+.bharat-clients-photo img { width: 100%; height: 100%; position: absolute; inset: 0; object-fit: cover; transition: transform .5s ease; }
+.bharat-clients-photo:hover img { transform: scale(1.03); }
+.bharat-clients-photo > span { position: absolute; z-index: 1; bottom: 19px; left: 20px; color: #fff; font-size: 9px; font-weight: 800; letter-spacing: .14em; }
+.bharat-clients-content > p:not(.bharat-eyebrow) { max-width: 490px; margin: 17px 0 0; color: var(--bharat-muted); font-size: 13px; line-height: 1.8; }
+.bharat-feedback-note { display: flex; align-items: flex-start; gap: 14px; margin-top: 27px; padding: 18px 17px; border-left: 3px solid transparent; border-image: var(--bharat-rainbow) 1; background: #faf9fd; }
+.bharat-quote-mark { color: var(--bharat-pink); font: 700 46px/.75 Georgia, serif; }
+.bharat-feedback-note div { display: grid; gap: 5px; }
+.bharat-feedback-note strong { color: var(--bharat-navy); font-size: 12px; }
+.bharat-feedback-note small { color: #778397; font-size: 10px; line-height: 1.6; }
+
+.bharat-contact { position: relative; overflow: hidden; padding-block: 79px 85px; background: linear-gradient(116deg, #102f6c, #3b2879 59%, #772b76); scroll-margin-top: 90px; }
+.bharat-contact::before, .bharat-contact::after { position: absolute; width: 330px; height: 330px; border: 1px solid rgba(255,255,255,.08); border-radius: 50%; content: ""; pointer-events: none; }
+.bharat-contact::before { top: -195px; right: 4%; box-shadow: 0 0 0 28px rgba(255,255,255,.025), 0 0 0 56px rgba(255,255,255,.02); }
+.bharat-contact::after { right: 38%; bottom: -280px; }
+.bharat-contact-heading, .bharat-contact-grid { position: relative; z-index: 1; }
+.bharat-contact-heading { max-width: 690px; margin-bottom: 32px; }
+.bharat-contact-heading .bharat-eyebrow { color: #e9cafa; }
+.bharat-contact-heading h2 { color: #fff; }
+.bharat-contact-heading > p:last-child { max-width: 510px; margin: 14px 0 0; color: rgba(255,255,255,.76); font-size: 13px; line-height: 1.75; }
+.bharat-contact-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.bharat-contact-card { display: grid; min-height: 99px; grid-template-columns: 40px minmax(0,1fr) 15px; align-items: center; gap: 11px; padding: 15px 13px; border: 1px solid rgba(255,255,255,.15); border-radius: 5px; color: #fff; background: rgba(255,255,255,.075); transition: background .2s ease, transform .2s ease; }
+.bharat-contact-card:hover { transform: translateY(-3px); background: rgba(255,255,255,.14); }
+.bharat-contact-icon { display: grid; width: 38px; height: 38px; place-items: center; border: 1px solid rgba(255,255,255,.26); border-radius: 50%; color: #fff; background: linear-gradient(145deg, rgba(19,112,209,.75), rgba(196,40,144,.8)); font-size: 15px; }
+.bharat-contact-card > span:nth-child(2) { display: grid; min-width: 0; gap: 6px; }
+.bharat-contact-card small { color: rgba(255,255,255,.62); font-size: 8px; font-weight: 800; letter-spacing: .12em; }
+.bharat-contact-card strong { overflow-wrap: anywhere; color: #fff; font-size: 10px; line-height: 1.45; }
+.bharat-contact-arrow { color: #f7b34c; font-size: 14px; }
+
+@keyframes bharat-photo-enter { from { opacity: .65; transform: translateY(7px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes bharat-nudge-down { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
+@keyframes bharat-stamp-float { 0%, 100% { transform: translateY(0) rotate(8deg); } 50% { transform: translateY(-7px) rotate(5deg); } }
+@keyframes bharat-glow-shift { from { transform: rotate(-3deg) scale(.98); } to { transform: rotate(4deg) scale(1.02); } }
+
+@media (max-width: 1000px) {
+  .bharat-hero { min-height: max(620px, calc(100svh - 86px)); }
+  .bharat-hero h1 { font-size: clamp(42px, 6.4vw, 68px); }
+  .bharat-service-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bharat-contact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 720px) {
+  .bharat-redesign .page-container { width: min(100% - 36px, 560px); }
+  .bharat-header-inner { position: relative; min-height: 70px; gap: 14px; }
+  .bharat-logo { flex-basis: 180px; }
+  .bharat-logo img { max-height: 55px; }
+  .bharat-menu-toggle { display: grid; flex: 0 0 auto; }
+  .bharat-site-nav { position: absolute; top: calc(100% + 1px); right: -18px; left: -18px; display: none; align-items: stretch; flex-direction: column; gap: 0; padding: 8px 18px 13px; border-bottom: 1px solid #e8edf3; background: #fff; box-shadow: 0 13px 25px rgba(25,42,72,.08); }
+  .bharat-site-nav.is-open { display: flex; }
+  .bharat-site-nav a { min-height: 46px; }
+  .bharat-site-nav a::after { right: auto; width: 44px; }
+  .bharat-hero { min-height: max(690px, calc(100svh - 74px)); }
+  .bharat-hero-inner { padding-block: 58px 72px; }
+  .bharat-hero-copy { padding-block: 0; }
+  .bharat-hero h1 { max-width: 600px; font-size: clamp(40px, 10vw, 56px); }
+  .bharat-hero-lede { font-size: 14px; }
+  .bharat-hero-photo img { object-position: 67% center; }
+  .bharat-hero-photo::after { background: linear-gradient(90deg, rgba(9,23,54,.82), rgba(11,27,61,.54)), linear-gradient(0deg, rgba(8,20,47,.45), transparent 60%); }
+  .bharat-hero-stamp { top: 19px; right: 17px; width: 88px; height: 88px; }
+  .bharat-hero-stamp strong { font-size: 8px; }
+  .bharat-facts-inner { min-height: 92px; gap: 12px; }
+  .bharat-facts-inner > div { grid-template-columns: 32px auto; column-gap: 7px; }
+  .bharat-facts-mark { width: 31px; height: 31px; font-size: 13px; }
+  .bharat-facts-inner strong { font-size: 13px; }
+  .bharat-facts-inner small { font-size: 8px; line-height: 1.35; }
+  .bharat-facts-divider { height: 32px; }
+  .bharat-about { grid-template-columns: 1fr; gap: 44px; padding-block: 70px 75px; }
+  .bharat-about-art { min-height: 340px; margin-right: 15px; }
+  .bharat-about-copy h2, .bharat-section-heading h2, .bharat-clients-content h2, .bharat-contact-heading h2 { font-size: clamp(31px, 8vw, 42px); }
+  .bharat-services { padding-block: 65px 70px; }
+  .bharat-section-heading { align-items: flex-start; flex-direction: column; gap: 13px; margin-bottom: 24px; }
+  .bharat-service-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .bharat-service-card { min-height: 316px; }
+  .bharat-service-image { height: 145px; flex-basis: 145px; }
+  .bharat-service-copy { padding: 14px 12px 15px; }
+  .bharat-service-copy > strong { font-size: 14px; }
+  .bharat-clients { grid-template-columns: 1fr; gap: 36px; padding-block: 71px 76px; }
+  .bharat-clients-photo { min-height: 300px; }
+  .bharat-contact { padding-block: 64px 70px; }
+}
+
+@media (max-width: 420px) {
+  .bharat-redesign .page-container { width: calc(100% - 30px); }
+  .bharat-logo { flex-basis: 155px; }
+  .bharat-hero { min-height: max(660px, calc(100svh - 72px)); }
+  .bharat-hero-inner { padding-block: 54px 70px; }
+  .bharat-hero-actions { align-items: stretch; flex-direction: column; }
+  .bharat-button { width: 100%; }
+  .bharat-facts-inner { grid-template-columns: 1fr; gap: 0; padding-block: 10px; }
+  .bharat-facts-inner > div { min-height: 60px; grid-template-columns: 36px auto; }
+  .bharat-facts-inner strong { font-size: 14px; }
+  .bharat-facts-inner small { font-size: 9px; }
+  .bharat-facts-divider { display: none; }
+  .bharat-about-art { min-height: 280px; }
+  .bharat-about-art-label { right: -9px; min-width: 180px; padding: 12px; }
+  .bharat-service-grid { grid-template-columns: 1fr; }
+  .bharat-service-card { min-height: 0; }
+  .bharat-service-image { height: 190px; flex-basis: 190px; }
+  .bharat-contact-grid { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bharat-redesign *, .bharat-redesign *::before, .bharat-redesign *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
