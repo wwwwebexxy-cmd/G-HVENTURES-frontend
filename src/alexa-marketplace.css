@@ -487,12 +487,6 @@
 .brand-alexa .alexa-group-card:hover strong { color: var(--alexa-red); }
 .brand-alexa .alexa-group-card-arrow { position: absolute; top: 13px; right: 13px; color: var(--alexa-red); opacity: 0; transform: translate(-4px, 4px); transition: opacity .2s ease, transform .2s ease; }
 .brand-alexa .alexa-group-card:hover .alexa-group-card-arrow, .brand-alexa .alexa-group-card:focus-visible .alexa-group-card-arrow { opacity: 1; transform: none; }
-.brand-alexa .alexa-home-featured-services { margin-top: 30px; }
-.brand-alexa .alexa-home-featured-heading { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 14px; }
-.brand-alexa .alexa-home-featured-heading h3 { margin: 0; color: var(--alexa-ink); font-family: Manrope, sans-serif; font-size: 19px; }
-.brand-alexa .alexa-home-featured-heading a { display: inline-flex; align-items: center; gap: 5px; color: var(--alexa-red); font-size: 11px; font-weight: 800; }
-.brand-alexa .alexa-home-service-card { border-radius: 7px; transition: transform .2s ease, box-shadow .2s ease; }
-.brand-alexa .alexa-home-service-card:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(17,40,69,.09); }
 .brand-alexa .alexa-home-category .repair-brands { margin-top: 62px; }
 .brand-alexa .alexa-reviews { background: #f5f7fa; }
 .brand-alexa .alexa-reviews-inner { display: grid; grid-template-columns: .85fr 1.15fr; align-items: center; gap: clamp(25px, 5vw, 80px); }
@@ -667,8 +661,7 @@
 .brand-alexa .service-detail-hero { border-top: 3px solid var(--venture-purple); }
 .brand-alexa .alexa-service-tile:hover,
 .brand-alexa .alexa-featured-card:hover,
-.brand-alexa .alexa-category-shortcut:hover,
-.brand-alexa .alexa-home-service-card:hover { border-color: var(--venture-purple); }
+.brand-alexa .alexa-category-shortcut:hover { border-color: var(--venture-purple); }
 .brand-alexa .alexa-group-card:hover strong { color: var(--venture-purple); }
 .brand-alexa .alexa-category-assurance,
 .brand-alexa .alexa-category-process,

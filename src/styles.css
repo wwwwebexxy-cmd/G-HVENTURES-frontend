@@ -301,18 +301,7 @@ img { display: block; max-width: 100%; }
 .alexa-home-subcategory-heading .service-card-kicker { margin-bottom: 3px !important; }
 .alexa-home-subcategory-heading h3 { margin: 0; color: #243951; font-family: Manrope, sans-serif; font-size: 15px; }
 .alexa-home-subcategory-heading > div > p:last-child:not(.service-card-kicker) { margin: 5px 0 0; color: #718095; font-size: 10px; line-height: 1.55; }
-.alexa-home-service-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 13px; }
-.alexa-home-service-card { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; padding: 11px; border: 1px solid #e7ecf0; background: #fff; }
-.alexa-home-service-image { display: grid; min-height: 92px; place-items: center; overflow: hidden; color: var(--brand-primary); background: #f1f4f7; }
-.alexa-home-service-image img { width: 100%; height: 100%; min-height: 92px; object-fit: cover; }
-.alexa-home-service-image svg { width: 26px; height: 26px; }
-.alexa-home-service-copy { min-width: 0; }
-.alexa-home-service-copy .service-card-kicker { margin-bottom: 4px !important; }
-.alexa-home-service-copy h3 { margin: 0; color: #233951; font-family: Manrope, sans-serif; font-size: 13px; line-height: 1.4; }
-.alexa-home-service-copy h3 a:hover, .service-card-title-link:hover { color: var(--brand-accent); }
-.alexa-home-service-copy > p:not(.service-card-kicker) { margin: 5px 0 0; color: #728195; font-size: 10px; line-height: 1.55; }
-.alexa-home-service-copy .service-card-price { color: #263f5a !important; font-weight: 700; }
-.alexa-home-service-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 10px; }
+.service-card-title-link:hover { color: var(--brand-accent); }
 .service-card-detail { display: inline-flex; align-items: center; gap: 5px; color: var(--brand-primary); font-size: 10px; font-weight: 700; }
 .service-card-detail:hover { color: var(--brand-accent); }
 .alexa-home-nested-groups { display: grid; gap: 9px; margin: 12px 0 0 18px; padding-left: 12px; border-left: 2px solid #e9edf1; }
@@ -617,8 +606,6 @@ img { display: block; max-width: 100%; }
 @media (max-width: 950px) {
   .alexa-related-service-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .service-detail-hero { gap: 20px; }
-  .alexa-home-service-card { grid-template-columns: 76px minmax(0, 1fr); }
-  .alexa-home-service-image, .alexa-home-service-image img { min-height: 76px; }
 }
 
 @media (max-width: 700px) {
@@ -635,9 +622,6 @@ img { display: block; max-width: 100%; }
   .alexa-home-subcategory-heading { grid-template-columns: 39px 1fr; gap: 9px; }
   .alexa-home-subcategory-heading > img, .alexa-home-subcategory-heading > span { width: 39px; height: 39px; }
   .alexa-home-subcategory-heading > .service-card-detail { grid-column: 2; }
-  .alexa-home-service-grid { grid-template-columns: 1fr; gap: 8px; }
-  .alexa-home-service-card { grid-template-columns: 65px minmax(0, 1fr); padding: 8px; }
-  .alexa-home-service-image, .alexa-home-service-image img { min-height: 65px; }
   .alexa-home-nested-groups { margin-left: 7px; padding-left: 7px; }
   .alexa-category-hero { grid-template-columns: 1fr; gap: 22px; padding-block: 31px 23px; }
   .alexa-category-hero-copy > .alexa-back-link { margin-bottom: 17px; }
