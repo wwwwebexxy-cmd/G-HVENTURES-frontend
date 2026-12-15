@@ -110,7 +110,10 @@ function PublicApp() {
   const serviceRoute = slug === "alexa" ? findServiceRoute(activeCategory, serviceSegments) : null;
 
   return (
-    <div className={`app-shell brand-${slug}`} style={{ "--brand-primary": site.primary_color, "--brand-accent": site.accent_color }}>
+    <div className={`app-shell brand-${slug}`} style={{
+      "--brand-primary": slug === "alexa" ? "var(--venture-blue)" : site.primary_color,
+      "--brand-accent": slug === "alexa" ? "var(--venture-pink)" : site.accent_color,
+    }}>
       <SiteHeader
         activeBrand={slug}
         activeCategorySlug={categorySlug}
