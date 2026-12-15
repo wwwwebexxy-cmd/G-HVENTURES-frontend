@@ -13,6 +13,7 @@ import {
 } from "react-icons/fi";
 import { whatsappUrl } from "../whatsapp.js";
 import { getCategoryImage, getCategoryVisual } from "./serviceVisuals.js";
+import FloatingContact from "./FloatingContact.jsx";
 import SiteFooter from "./SiteFooter.jsx";
 import "../bharat-home.css";
 
@@ -47,7 +48,7 @@ function BharatSiteHeader({ site, activeSection = "home" }) {
           {links.map(([label, id]) => (
             <a
               key={id}
-              href={`/bharat#${id}`}
+              href={id === "services" ? "/bharat/services" : `/bharat#${id}`}
               className={activeSection === id ? "is-active" : ""}
               aria-current={activeSection === id ? "location" : undefined}
               onClick={() => setMenuOpen(false)}
@@ -119,11 +120,11 @@ function HeroVisual({ categories }) {
   );
 }
 
-function ServiceCard({ category, index }) {
+export function BharatServiceCard({ category, index }) {
   const image = getCategoryImage(category);
   const Icon = getCategoryVisual(category).icon;
   return (
-    <a className="bharat-service-card" href={`/bharat/${category.slug}`}>
+    <a className="bharat-service-card" href={`/bharat/services#service-area-${category.slug}`}>
       <span className="bharat-service-image">
         {image ? <img src={image} alt={category.image_alt || category.name} loading="lazy" /> : <Icon aria-hidden="true" />}
         <span className="bharat-service-number">{String(index + 1).padStart(2, "0")}</span>
@@ -176,7 +177,7 @@ export default function BharatHome({ site, initialSection = "home" }) {
               <h1 id="bharat-hero-title">{site.hero_title || "Digital services, made accessible."}</h1>
               <p className="bharat-hero-lede">{site.hero_copy || "Get convenient assistance with everyday digital service needs."}</p>
               <div className="bharat-hero-actions">
-                <a className="bharat-button bharat-button-primary" href="#services">Explore services <FiArrowRight aria-hidden="true" /></a>
+                <a className="bharat-button bharat-button-primary" href="/bharat/services">Explore services <FiArrowRight aria-hidden="true" /></a>
                 {contactMessage && <a className="bharat-button bharat-button-light" href={contactMessage} target="_blank" rel="noreferrer"><FiMessageCircle aria-hidden="true" /> Talk to our team</a>}
               </div>
               {site.office_address && <p className="bharat-hero-location"><FiMapPin aria-hidden="true" /> {site.office_address}</p>}
@@ -200,7 +201,6 @@ export default function BharatHome({ site, initialSection = "home" }) {
             <div className="bharat-about-art">
               <img src={categories[0] ? getCategoryImage(categories[0]) || HERO_IMAGE : HERO_IMAGE} alt="A local digital service professional helping a customer" loading="lazy" />
               <span className="bharat-about-art-label"><span>GH</span><strong>Here to help<br />you get started.</strong></span>
-              <span className="bharat-about-art-spark" aria-hidden="true">✳</span>
             </div>
             <div className="bharat-about-copy">
               <p className="bharat-eyebrow"><span /> ABOUT US</p>
@@ -220,10 +220,10 @@ export default function BharatHome({ site, initialSection = "home" }) {
           <div className="page-container">
             <div className="bharat-section-heading">
               <div><p className="bharat-eyebrow"><span /> OUR SERVICES</p><h2 id="bharat-services-title">Many everyday services.<br /><em>One helpful place.</em></h2></div>
-              <p>Browse the services available through GH Bharat Digital Point and ask our team about the next step.</p>
+              <div className="bharat-services-heading-action"><p>Browse the services available through GH Bharat Digital Point and ask our team about the next step.</p><a className="bharat-text-link" href="/bharat/services">View all services <FiArrowRight aria-hidden="true" /></a></div>
             </div>
             {categories.length ? (
-              <div className="bharat-service-grid">{categories.map((category, index) => <ServiceCard category={category} index={index} key={category.slug} />)}</div>
+              <div className="bharat-service-grid">{categories.map((category, index) => <BharatServiceCard category={category} index={index} key={category.slug} />)}</div>
             ) : <p className="bharat-empty-services">Services are being added. Contact our team for assistance.</p>}
           </div>
         </section>
@@ -252,6 +252,7 @@ export default function BharatHome({ site, initialSection = "home" }) {
         </section>
       </main>
       <SiteFooter site={site} />
+      <FloatingContact site={site} showCall={false} />
     </div>
   );
 }

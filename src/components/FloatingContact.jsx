@@ -5,18 +5,19 @@ function whatsappHref(site, message = "Hello, I would like to know more about yo
   return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 }
 
-export default function FloatingContact({ site }) {
+export default function FloatingContact({ site, showCall = true }) {
+  const brandName = site.name || "G&H VENTURES";
   const phoneLink = (site.phone || "+919180288250").replace(/[^\d+]/g, "");
   return (
-    <aside className="floating-contact" aria-label="Contact G&H VENTURES">
+    <aside className="floating-contact" aria-label={`Contact ${brandName}`}>
       <a className="floating-contact-link whatsapp-float" aria-label="Enquire on WhatsApp" href={whatsappHref(site)} target="_blank" rel="noreferrer">
         <FaWhatsapp aria-hidden="true" />
         <span>WhatsApp</span>
       </a>
-      <a className="floating-contact-link call-float" aria-label="Call G&H VENTURES" href={`tel:${phoneLink}`}>
-        <FaPhone aria-hidden="true" />
-        <span>Call</span>
-      </a>
+      {showCall && <a className="floating-contact-link call-float" aria-label={`Call ${brandName}`} href={`tel:${phoneLink}`}>
+          <FaPhone aria-hidden="true" />
+          <span>Call</span>
+        </a>}
     </aside>
   );
 }

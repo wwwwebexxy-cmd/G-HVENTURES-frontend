@@ -6,6 +6,7 @@ import SiteHeader from "./components/SiteHeader.jsx";
 import SiteFooter from "./components/SiteFooter.jsx";
 import VentureHome from "./components/VentureHome.jsx";
 import BharatHome, { BharatPageHeader } from "./components/BharatHome.jsx";
+import BharatServicesPage from "./components/BharatServicesPage.jsx";
 import AdminDashboard from "./components/AdminDashboard.jsx";
 import { findGroupRoute, findServiceRoute, findSubcategoryPath, subcategoryKey } from "./catalogTree.js";
 
@@ -119,7 +120,11 @@ function PublicApp() {
 
   if (!slug) return <VentureHome site={site} brandSites={brandSites} />;
 
-  if (slug === "bharat" && (!categorySlug || ["about", "services", "contact"].includes(categorySlug)) && serviceSegments.length === 0) {
+  if (slug === "bharat" && categorySlug === "services" && serviceSegments.length === 0) {
+    return <BharatServicesPage site={site} />;
+  }
+
+  if (slug === "bharat" && (!categorySlug || ["about", "contact"].includes(categorySlug)) && serviceSegments.length === 0) {
     return <BharatHome site={site} initialSection={categorySlug || "home"} />;
   }
 
