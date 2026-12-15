@@ -6,7 +6,7 @@ import SiteHeader from "./components/SiteHeader.jsx";
 import SiteFooter from "./components/SiteFooter.jsx";
 import VentureHome from "./components/VentureHome.jsx";
 import AdminDashboard from "./components/AdminDashboard.jsx";
-import { findServiceRoute, findSubcategoryPath, subcategoryKey } from "./catalogTree.js";
+import { findGroupRoute, findServiceRoute, findSubcategoryPath, subcategoryKey } from "./catalogTree.js";
 
 function getRouteState() {
   const segments = window.location.pathname.split("/").filter(Boolean);
@@ -52,8 +52,11 @@ function PublicApp() {
         setHasLoadError(false);
         const selectedCategory = content.categories?.find((item) => item.slug === categorySlug);
         const selectedService = findServiceRoute(selectedCategory, serviceSegments)?.service;
+        const selectedGroup = selectedService ? null : findGroupRoute(selectedCategory, serviceSegments)?.group;
         document.title = selectedService
           ? `${selectedService.title} | ${selectedCategory.name} | ${content.name}`
+          : selectedGroup
+            ? `${selectedGroup.name} Services | ${content.name}`
           : selectedCategory
             ? `${selectedCategory.name} | ${content.name}`
           : slug
@@ -108,6 +111,7 @@ function PublicApp() {
 
   const activeCategory = site.categories?.find((item) => item.slug === categorySlug) || null;
   const serviceRoute = slug === "alexa" ? findServiceRoute(activeCategory, serviceSegments) : null;
+  const groupRoute = slug === "alexa" && !serviceRoute ? findGroupRoute(activeCategory, serviceSegments) : null;
 
   return (
     <div className={`app-shell brand-${slug}`} style={{
@@ -132,6 +136,7 @@ function PublicApp() {
         site={site}
         category={activeCategory}
         serviceRoute={serviceRoute}
+        groupRoute={groupRoute}
         openSubcategory={openSubcategory}
         onOpenSubcategory={toggleSubcategory}
       />

@@ -3,11 +3,11 @@ import { serviceDetailPath, subcategoryAnchor } from "../catalogTree.js";
 import { getCategoryVisual, getSubcategoryIcon } from "./serviceVisuals.js";
 import { serviceWhatsAppUrl } from "../whatsapp.js";
 
-function textLines(value) {
+export function textLines(value) {
   return (value || "").split(/\r?\n/).map((line) => line.trim().replace(/^[-*•\d.)\s]+/, "")).filter(Boolean);
 }
 
-function ServiceProcess({ section }) {
+export function ServiceProcess({ section }) {
   const steps = section?.body ? textLines(section.body) : [
     "Choose the service that matches your requirement.",
     "Share the service name and details with our team on WhatsApp.",
@@ -25,7 +25,7 @@ function ServiceProcess({ section }) {
   );
 }
 
-function WhyChooseUs({ section }) {
+export function WhyChooseUs({ section }) {
   const reasons = section?.body ? textLines(section.body) : [
     "Clear service details before you enquire.",
     "Direct communication with the G&H Alexa team.",

@@ -682,3 +682,83 @@
 .brand-alexa .franchise-card { background: var(--venture-surface-gradient); }
 .brand-alexa .call-float { background: linear-gradient(135deg, var(--venture-blue), var(--venture-purple)); }
 .brand-alexa .site-footer { background: var(--venture-surface-gradient); }
+
+/* Dedicated service-group pages: sticky choices and help beside the scrolling cards. */
+.brand-alexa .alexa-group-page { padding-block: 29px 90px; }
+.brand-alexa .alexa-group-page .service-detail-breadcrumbs { margin-bottom: 24px; }
+.brand-alexa .alexa-group-hero { display: grid; grid-template-columns: 1fr minmax(280px, .7fr); align-items: center; gap: 30px; min-height: 280px; overflow: hidden; margin-bottom: 24px; padding: 27px 30px; border: 1px solid var(--alexa-border); border-radius: 13px; background: #fff; }
+.brand-alexa .alexa-group-hero h1 { max-width: 650px; margin: 0; color: var(--alexa-navy); background: var(--venture-gradient); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-family: Manrope, sans-serif; font-size: clamp(32px, 3.6vw, 49px); letter-spacing: -.055em; line-height: 1.12; }
+.brand-alexa .alexa-group-hero p:not(.eyebrow) { max-width: 550px; margin: 15px 0 18px; color: var(--alexa-muted); font-size: 12px; line-height: 1.75; }
+.brand-alexa .alexa-group-hero .alexa-back-link { margin: 0; color: var(--venture-purple); }
+.brand-alexa .alexa-group-hero-image { display: grid; height: 255px; place-items: center; overflow: hidden; border-radius: 10px; color: var(--alexa-navy); background: #fff; }
+.brand-alexa .alexa-group-hero-image img { width: 100%; height: 100%; object-fit: contain; }
+.brand-alexa .alexa-group-hero-image > svg { width: 70px; height: 70px; }
+.brand-alexa .alexa-group-feature-banner { height: 164px; margin-bottom: 24px; }
+.brand-alexa .alexa-group-layout { display: grid; grid-template-columns: minmax(175px, 210px) minmax(0, 1fr) minmax(220px, 250px); align-items: start; gap: 18px; }
+.brand-alexa .alexa-group-left, .brand-alexa .alexa-group-center, .brand-alexa .alexa-group-right { min-width: 0; }
+.brand-alexa .alexa-group-sticky { position: sticky; top: 151px; }
+.brand-alexa .alexa-group-tabs-panel { padding: 18px; border: 1px solid var(--alexa-border); border-radius: 9px; background: #fff; }
+.brand-alexa .alexa-group-tabs-panel h2 { margin: 0 0 18px; color: var(--alexa-ink); font-family: Manrope, sans-serif; font-size: 18px; }
+.brand-alexa .alexa-group-tabs { display: grid; gap: 8px; }
+.brand-alexa .alexa-group-tabs button { display: flex; min-height: 54px; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 11px 12px; border: 1px solid #e1e5f0; border-radius: 7px; color: #3d5070; background: #fff; cursor: pointer; font-size: 11px; font-weight: 700; text-align: left; transition: border-color .18s ease, background .18s ease, transform .18s ease; }
+.brand-alexa .alexa-group-tabs button:hover { transform: translateX(2px); border-color: var(--venture-purple); }
+.brand-alexa .alexa-group-tabs button.is-active { border-color: var(--venture-purple); color: var(--venture-deep-purple); background: #f6f0ff; box-shadow: inset 3px 0 0 var(--venture-purple); }
+.brand-alexa .alexa-group-tabs button small { display: grid; width: 22px; height: 22px; flex: 0 0 auto; place-items: center; border-radius: 50%; color: var(--venture-purple); background: #ece6fb; font-size: 10px; }
+.brand-alexa .alexa-group-list-heading { margin-bottom: 15px; }
+.brand-alexa .alexa-group-list-heading h2 { margin: 0; color: var(--alexa-navy); background: var(--venture-gradient); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-family: Manrope, sans-serif; font-size: 30px; letter-spacing: -.045em; }
+.brand-alexa .alexa-group-list-heading > p:last-child { margin: 8px 0 0; color: var(--alexa-muted); font-size: 11px; line-height: 1.6; }
+.brand-alexa .alexa-group-service-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, .65fr); gap: 17px; min-height: 215px; margin-bottom: 12px; padding: 18px; border: 1px solid var(--alexa-border); border-radius: 10px; background: #fff; box-shadow: 0 6px 20px rgba(23, 40, 59, .04); }
+.brand-alexa .alexa-group-service-card:hover { border-color: var(--venture-purple); box-shadow: 0 12px 26px rgba(58, 38, 121, .09); }
+.brand-alexa .alexa-group-service-copy { min-width: 0; }
+.brand-alexa .alexa-group-service-copy .eyebrow { margin-bottom: 8px; color: var(--venture-pink); font-size: 8px; }
+.brand-alexa .alexa-group-service-copy h3 { margin: 0; color: var(--alexa-ink); font-family: Manrope, sans-serif; font-size: 19px; letter-spacing: -.03em; }
+.brand-alexa .alexa-group-service-description { margin: 8px 0 0; color: var(--alexa-muted); font-size: 10px; line-height: 1.6; }
+.brand-alexa .alexa-group-service-points { display: grid; gap: 6px; margin: 13px 0 0; padding: 0; list-style: none; }
+.brand-alexa .alexa-group-service-points li { display: flex; gap: 6px; color: #52647a; font-size: 10px; line-height: 1.5; }
+.brand-alexa .alexa-group-service-points svg { flex: 0 0 auto; margin-top: 2px; color: var(--venture-pink); }
+.brand-alexa .alexa-group-service-price { display: block; margin-top: 13px; color: var(--venture-deep-blue); font-size: 12px; }
+.brand-alexa .alexa-group-service-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 13px; margin-top: 17px; }
+.brand-alexa .alexa-group-service-actions .whatsapp-cta { min-height: 35px; }
+.brand-alexa .alexa-group-service-visual { display: grid; min-height: 175px; place-items: center; overflow: hidden; border-radius: 7px; color: var(--venture-blue); background: #fff; }
+.brand-alexa .alexa-group-service-visual img { width: 100%; height: 100%; max-height: 210px; object-fit: contain; }
+.brand-alexa .alexa-group-service-visual > svg { width: 55px; height: 55px; }
+.brand-alexa .alexa-group-right-stack { display: grid; gap: 12px; }
+.brand-alexa .alexa-group-right .service-detail-enquiry-card,
+.brand-alexa .alexa-group-right .service-detail-info-card { padding: 17px; border: 1px solid var(--alexa-border); border-radius: 9px; background: #fff; }
+.brand-alexa .alexa-group-right .service-detail-enquiry-card { display: grid; gap: 10px; }
+.brand-alexa .alexa-group-right .service-detail-enquiry-card h2 { margin: 0; font-family: Manrope, sans-serif; font-size: 17px; }
+.brand-alexa .alexa-group-right .service-detail-enquiry-card p:not(.eyebrow) { margin: 0; color: var(--alexa-muted); font-size: 11px; line-height: 1.6; }
+.brand-alexa .alexa-group-right .whatsapp-cta { width: 100%; }
+.brand-alexa .alexa-group-card-image { background: #fff; }
+.brand-alexa .alexa-group-card-image img { object-fit: contain; }
+.brand-alexa .partner-brand { min-width: 140px; min-height: 86px; border-radius: 8px; }
+.brand-alexa .partner-brand img { max-width: 110px; max-height: 58px; object-fit: contain; }
+.brand-alexa .partner-brand-symbol { display: grid; justify-items: center; gap: 5px; color: var(--venture-deep-blue); }
+.brand-alexa .partner-brand-symbol svg { width: 55px; height: 32px; }
+.brand-alexa .partner-brand-symbol small { font-size: 10px; font-weight: 800; }
+
+@media (min-width: 851px) {
+  .brand-alexa .alexa-group-sticky { max-height: calc(100vh - 165px); overflow-y: auto; scrollbar-width: thin; }
+}
+@media (max-width: 1080px) {
+  .brand-alexa .alexa-group-layout { grid-template-columns: minmax(160px, 200px) minmax(0, 1fr); }
+  .brand-alexa .alexa-group-right { grid-column: 1 / -1; }
+  .brand-alexa .alexa-group-right-stack { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .brand-alexa .alexa-group-page { padding-block: 18px 55px; }
+  .brand-alexa .alexa-group-hero { grid-template-columns: 1fr; gap: 14px; padding: 20px; }
+  .brand-alexa .alexa-group-hero h1 { font-size: 34px; }
+  .brand-alexa .alexa-group-hero-image { height: 220px; }
+  .brand-alexa .alexa-group-feature-banner { height: 115px; }
+  .brand-alexa .alexa-group-layout { grid-template-columns: 1fr; }
+  .brand-alexa .alexa-group-sticky { position: static; max-height: none; overflow: visible; }
+  .brand-alexa .alexa-group-tabs { display: flex; overflow-x: auto; padding-bottom: 3px; }
+  .brand-alexa .alexa-group-tabs button { min-width: 132px; }
+  .brand-alexa .alexa-group-right { grid-column: auto; }
+  .brand-alexa .alexa-group-right-stack { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .brand-alexa .alexa-group-service-card { grid-template-columns: 1fr; }
+  .brand-alexa .alexa-group-service-visual { order: -1; min-height: 175px; }
+}

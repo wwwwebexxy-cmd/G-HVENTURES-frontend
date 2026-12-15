@@ -12,10 +12,12 @@ import {
   FiShield,
   FiTool,
 } from "react-icons/fi";
+import { SiBosch, SiLg, SiSamsung, SiSharp, SiSony, SiToshiba } from "react-icons/si";
 import ServiceCatalog from "./ServiceCatalog.jsx";
 import ServiceDetailPage from "./ServiceDetailPage.jsx";
+import ServiceGroupPage from "./ServiceGroupPage.jsx";
 import { getCategoryImage, getCategoryVisual, getSubcategoryIcon } from "./serviceVisuals.js";
-import { serviceDetailPath } from "../catalogTree.js";
+import { groupDetailPath, serviceDetailPath } from "../catalogTree.js";
 import { serviceWhatsAppUrl, whatsappUrl } from "../whatsapp.js";
 
 function WhatsAppLink({ site, className = "button button-primary", children, message }) {
@@ -292,7 +294,7 @@ function AlexaServiceOverview({ categories, site }) {
                     {category.subcategories.map((node) => {
                       const groupImage = node.image_url || node.services?.find((item) => item.image_url)?.image_url;
                       const GroupIcon = getSubcategoryIcon(node.name) || Icon;
-                      return <a className="alexa-group-card" href={`/${site.slug}/${category.slug}#subcategory-${category.slug}-${node.slug}`} key={node.slug}>
+                      return <a className="alexa-group-card" href={groupDetailPath(site.slug, category.slug, [node])} key={node.slug}>
                         <span className="alexa-group-card-image">{groupImage ? <img src={groupImage} alt={node.image_alt || node.name} loading="lazy" /> : <GroupIcon aria-hidden="true" />}</span>
                         <strong>{node.name}</strong><FiArrowUpRight className="alexa-group-card-arrow" aria-hidden="true" />
                       </a>;
@@ -405,6 +407,7 @@ function AboutBlock({ site }) {
 
 function PartnerBrands({ brands, site, heading = "Brands we repair.", eyebrow = "APPLIANCE SUPPORT", description = "Ask us about your appliance brand and model." }) {
   const headingId = `${eyebrow.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-heading`;
+  const brandIcons = { samsung: SiSamsung, lg: SiLg, bosch: SiBosch, sony: SiSony, toshiba: SiToshiba, sharp: SiSharp };
   return (
     <section className="repair-brands content-section" aria-labelledby={headingId}>
       <div className="page-container">
@@ -415,11 +418,12 @@ function PartnerBrands({ brands, site, heading = "Brands we repair.", eyebrow = 
         </div>
         {brands?.length ? (
           <div className="partner-brand-list">
-            {brands.map((brand) => (
-              <div className="partner-brand" key={brand.id || brand.name}>
-                {brand.image_url ? <img src={brand.image_url} alt={brand.image_alt || brand.name} loading="lazy" /> : <span>{brand.name}</span>}
-              </div>
-            ))}
+            {brands.map((brand) => {
+              const BrandIcon = brandIcons[brand.name.toLowerCase()];
+              return <div className="partner-brand" key={brand.id || brand.name}>
+                {brand.image_url ? <span className="partner-brand-symbol"><img src={brand.image_url} alt={brand.image_alt || brand.name} loading="lazy" /><small>{brand.name}</small></span> : BrandIcon ? <span className="partner-brand-symbol"><BrandIcon aria-hidden="true" /><small>{brand.name}</small></span> : <span>{brand.name}</span>}
+              </div>;
+            })}
           </div>
         ) : (
           <div className="repair-brand-empty">
@@ -472,15 +476,11 @@ function AlexaCategoryPage({ site, category, openSubcategory, onOpenSubcategory 
           <div className="alexa-category-shortcuts-list">
             {category.subcategories.slice(0, 6).map((subcategory) => {
               const SubcategoryIcon = getCategoryVisual(category).icon;
-              const target = `${category.slug}:${subcategory.slug}`;
               return (
                 <a
-                  href={`#subcategory-${category.slug}-${subcategory.slug}`}
+                  href={groupDetailPath(site.slug, category.slug, [subcategory])}
                   className="alexa-category-shortcut"
                   key={subcategory.slug}
-                  onClick={() => {
-                    if (!openSubcategory.has(target)) onOpenSubcategory(target);
-                  }}
                 >
                   <span><SubcategoryIcon aria-hidden="true" /></span>
                   <strong>{subcategory.name}</strong>
@@ -571,9 +571,13 @@ function FranchiseBlock({ site }) {
   );
 }
 
-export default function BrandSitePage({ site, category = null, serviceRoute = null, openSubcategory, onOpenSubcategory }) {
+export default function BrandSitePage({ site, category = null, serviceRoute = null, groupRoute = null, openSubcategory, onOpenSubcategory }) {
   if (serviceRoute) {
     return <ServiceDetailPage site={site} serviceRoute={serviceRoute} />;
+  }
+
+  if (groupRoute) {
+    return <ServiceGroupPage site={site} groupRoute={groupRoute} />;
   }
 
   if (category) {

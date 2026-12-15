@@ -33,6 +33,23 @@ export function serviceDetailPath(siteSlug, categorySlug, path, serviceSlug) {
   return `/${[siteSlug, categorySlug, ...path.map((node) => node.slug), serviceSlug].join("/")}`;
 }
 
+export function groupDetailPath(siteSlug, categorySlug, path) {
+  return `/${[siteSlug, categorySlug, ...path.map((node) => node.slug)].join("/")}`;
+}
+
+export function findGroupRoute(category, segments = []) {
+  if (!category || !segments.length) return null;
+  const path = [];
+  let siblings = category.subcategories || [];
+  for (const slug of segments) {
+    const node = siblings.find((candidate) => candidate.slug === slug);
+    if (!node) return null;
+    path.push(node);
+    siblings = node.children || [];
+  }
+  return { category, path, group: path.at(-1) };
+}
+
 export function findServiceRoute(category, segments = []) {
   if (!category || segments.length < 2) return null;
 
