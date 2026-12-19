@@ -18,14 +18,14 @@ const policyLinks = [
   ["Warranty Policy", "warranty-policy"],
 ];
 
-export default function SiteFooter({ site }) {
+export default function SiteFooter({ site, brandSites }) {
   const mapUrl = !["alexa", "gh-ventures"].includes(site.slug) && isGoogleMapsEmbed(site.map_embed_url) ? site.map_embed_url : null;
   const phoneLink = (site.phone || "+919180288250").replace(/[^\d+]/g, "");
   return (
     <footer className="site-footer">
       <div className="footer-main page-container">
         <div className="footer-about">
-          <a href="/" className="footer-brand" aria-label="G&H Ventures home"><img src={VENTURES_LOGO} alt="G&H Ventures" /></a>
+          <a href="/" className="footer-brand" aria-label="G&H Ventures home"><img src={brandSites?.["gh-ventures"]?.logo_url || (site.slug === "gh-ventures" ? site.logo_url : null) || VENTURES_LOGO} alt="G&H Ventures" /></a>
           <p>Convenient, reliable and affordable home and digital services for everyday needs.</p>
           <a className="footer-brand-link" href="/alexa">GH Alexa <span aria-hidden="true"><FiArrowUpRight /></span></a>
           <a className="footer-brand-link" href="/bharat">GH Bharat Digital Point <span aria-hidden="true"><FiArrowUpRight /></span></a>

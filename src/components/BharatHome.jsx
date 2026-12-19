@@ -252,7 +252,7 @@ export default function BharatHome({ site, brandSites, initialSection = "home" }
           </div>
         </section>
       </main>
-      <SiteFooter site={site} />
+      <SiteFooter site={site} brandSites={brandSites} />
       <FloatingContact site={site} showCall={false} />
     </div>
   );

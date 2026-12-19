@@ -104,11 +104,11 @@ const resources = [
   },
 ];
 
-const disabledSections = new Set(["sections"]);
+const disabledSections = new Set();
 
 const navItems = [
   { key: "overview", label: "Overview", icon: FiGrid },
-  ...resources.filter(({ key }) => key !== "sites").map(({ key, title, icon }) => ({ key, label: title, icon, disabled: disabledSections.has(key) })),
+  ...resources.map(({ key, title, icon }) => ({ key, label: title, icon, disabled: disabledSections.has(key) })),
 ];
 
 function displayName(type, item, data) {
@@ -274,7 +274,7 @@ function RecordViewer({ resource, item, data, onClose }) {
         </header>
         <div className="dashboard-viewer-content">
           {resource.fields.filter(([, , type]) => type === "image").map(([name, label, , , previewKey]) => {
-            const imageUrl = resource.key === "sites" && item.slug === "gh-ventures" && name === "logo" ? VENTURES_LOGO : item[previewKey || "image_url"] || (name === "logo" ? item.logo_url : name === "hero_image" ? item.hero_image_url : null);
+            const imageUrl = item[previewKey || "image_url"] || (name === "logo" ? item.logo_url : name === "hero_image" ? item.hero_image_url : null);
             const imageAlt = item[`${name}_alt`] || item.logo_alt || item.title || item.name || label;
             return (
               <figure className="dashboard-view-image" key={name}>
@@ -563,7 +563,7 @@ export default function AdminDashboard() {
       <aside className="dashboard-sidebar">
         <a className="dashboard-side-brand" href="/" aria-label="G&H Ventures home">
           <DashboardImage
-            src={VENTURES_LOGO}
+            src={data.sites?.find((site) => site.slug === "gh-ventures")?.logo_url || VENTURES_LOGO}
             alt="G&H Ventures"
             className="dashboard-side-logo"
             placeholderClassName="dashboard-side-logo-placeholder"
@@ -589,7 +589,7 @@ export default function AdminDashboard() {
                 {loadingData ? <div className="dashboard-empty"><span />Loading records…</div> : visibleItems.length ? (
                   <div className="dashboard-table-scroll"><table><thead><tr>{resource.preview && <th>Image</th>}{resource.columns.map((column) => <th key={column}>{column.replaceAll("_", " ")}</th>)}<th className="dashboard-actions-heading">Actions</th></tr></thead><tbody>
                     {visibleItems.map((item) => {
-                      const imageUrl = resource.key === "sites" && item.slug === "gh-ventures" ? VENTURES_LOGO : item[resource.preview] || (resource.key === "sites" ? item.hero_image_url : null);
+                      const imageUrl = item[resource.preview] || (resource.key === "sites" ? item.hero_image_url : null);
                       const imageAlt = item.image_alt || item.logo_alt || item.title || item.name || "Uploaded image";
                       return (
                         <tr key={item.id}>
@@ -601,7 +601,7 @@ export default function AdminDashboard() {
                             ) : <DashboardImage src={null} alt={imageAlt} placeholderClassName="dashboard-no-thumbnail" />}
                           </td>}
                           {resource.columns.map((column) => <td key={column}>{typeof item[column] === "boolean" ? <span className={`dashboard-status${item[column] ? " is-live" : ""}`}><i />{getCellValue(column, item, data)}</span> : <span className={column === "name" || column === "title" ? "dashboard-cell-strong" : ""}>{getCellValue(column, item, data)}</span>}</td>)}
-                          <td><div className="dashboard-row-actions"><button type="button" onClick={() => setViewer({ resource, item })}><FiEye /> View</button>{resource.key !== "sites" && <><button type="button" onClick={() => setEditor({ resource, item })}><FiSettings /> Edit</button><button className="is-delete" type="button" onClick={() => deleteItem(item)} disabled={busyDelete === item.id} aria-label={`Delete ${item.name || item.title || "record"}`}><FiTrash2 /></button></>}</div></td>
+                          <td><div className="dashboard-row-actions"><button type="button" onClick={() => setViewer({ resource, item })}><FiEye /> View</button><button type="button" onClick={() => setEditor({ resource, item })}><FiSettings /> Edit</button>{resource.key !== "sites" && <button className="is-delete" type="button" onClick={() => deleteItem(item)} disabled={busyDelete === item.id} aria-label={`Delete ${item.name || item.title || "record"}`}><FiTrash2 /></button>}</div></td>
                         </tr>
                       );
                     })}

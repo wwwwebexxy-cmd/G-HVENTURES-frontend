@@ -51,7 +51,7 @@ function PublicApp() {
       .then((contentList) => {
         const publishedSites = contentList.map((item) =>
           ["alexa", "bharat", "gh-ventures"].includes(item.slug)
-            ? { ...item, logo_url: item.slug === "gh-ventures" ? VENTURES_LOGO : `/brands/${item.slug}.png` }
+            ? { ...item, logo_url: item.logo_url || (item.slug === "gh-ventures" ? VENTURES_LOGO : `/brands/${item.slug}.png`) }
             : item
         );
         const content = publishedSites.find((item) => item.slug === siteSlug);
@@ -175,7 +175,7 @@ function PublicApp() {
           openSubcategory={openSubcategory}
           onOpenSubcategory={toggleSubcategory}
         />
-        <SiteFooter site={site} />
+        <SiteFooter site={site} brandSites={brandSites} />
       </div>
       <FloatingContact site={site} />
     </div>

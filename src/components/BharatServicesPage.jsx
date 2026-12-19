@@ -115,7 +115,7 @@ export default function BharatServicesPage({ site, brandSites }) {
           <div className="page-container"><div><p className="bharat-eyebrow"><span /> NEED HELP CHOOSING?</p><h2>We’ll help you find the right service.</h2><p>Share what you need, and our team can guide you to the right service area.</p></div><a className="bharat-button bharat-button-primary" href="/bharat#contact">Contact us <FiArrowRight aria-hidden="true" /></a></div>
         </section>
       </main>
-      <SiteFooter site={site} />
+      <SiteFooter site={site} brandSites={brandSites} />
       <FloatingContact site={site} showCall={false} />
     </div>
   );

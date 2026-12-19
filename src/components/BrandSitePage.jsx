@@ -20,6 +20,7 @@ import { getCategoryImage, getCategoryVisual, getSubcategoryIcon } from "./servi
 import { groupDetailPath } from "../catalogTree.js";
 import { whatsappUrl } from "../whatsapp.js";
 import { AlexaContact, AlexaWhyChooseUs } from "./AlexaHomeSections.jsx";
+import "../alexa-premium-products.css";
 
 function WhatsAppLink({ site, className = "button button-primary", children, message }) {
   const href = whatsappUrl(site, message || `Hello, I would like to know more about ${site.name}.`);
@@ -263,7 +264,8 @@ function AlexaServiceOverview({ categories, site }) {
                   </div>
                 ) : !category.subcategories?.length ? <p className="empty-services">Services are being added.</p> : null}
               </div>
-              {category.icon_key === "beauty" && <PartnerBrands site={site} brands={site.partner_brands?.filter((brand) => brand.kind === "service")} heading="Our premium brands." eyebrow="PREMIUM BRANDS" description="Brands and partners working with GH Alexa." />}
+              {category.icon_key === "beauty" && <PremiumBeautyProducts site={site} />}
+              {category.icon_key === "beauty" && Boolean(site.partner_brands?.some((brand) => brand.kind === "service")) && <PartnerBrands site={site} brands={site.partner_brands.filter((brand) => brand.kind === "service")} heading="Our premium brands." eyebrow="PREMIUM BRANDS" description="Brands and partners working with GH Alexa." />}
             </section>
           );
         })}
@@ -358,6 +360,34 @@ function AboutBlock({ site }) {
         <h2>{about.title}</h2>
         {about.image_url && <img className="brand-about-image" src={about.image_url} alt={about.image_alt || ""} loading="lazy" />}
         <p className="preserve-lines">{about.body}</p>
+      </div>
+    </section>
+  );
+}
+
+function PremiumBeautyProducts({ site }) {
+  const products = (site.sections || []).filter((section) => section.section_key.startsWith("premium-beauty-"));
+  if (!products.length) return null;
+  return (
+    <section className="alexa-premium-products content-section" aria-labelledby="premium-beauty-heading">
+      <div className="page-container">
+        <div className="section-heading">
+          <p className="eyebrow">GH ALEXA · BEAUTY</p>
+          <h2 id="premium-beauty-heading">Premium beauty products</h2>
+          <p>Explore product categories and ask our team about available options.</p>
+        </div>
+        <div className="alexa-premium-product-grid">
+          {products.map((product) => (
+            <article className="alexa-premium-product" key={product.section_key}>
+              {product.image_url && <div className="alexa-premium-product-image"><img src={product.image_url} alt={product.image_alt || product.title} loading="lazy" /></div>}
+              <div className="alexa-premium-product-copy">
+                <h3>{product.title}</h3>
+                {product.body && <p>{product.body}</p>}
+                <WhatsAppLink site={site} className="text-link" message={`Hello, I would like to enquire about ${product.title}.`}>Enquire on WhatsApp <FiArrowUpRight aria-hidden="true" /></WhatsAppLink>
+              </div>
+            </article>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -492,6 +522,10 @@ function AlexaCategoryPage({ site, category }) {
       {category.icon_key === "appliance" && (
         <PartnerBrands site={site} brands={site.partner_brands?.filter((brand) => brand.kind === "repair")} />
       )}
+      {category.icon_key === "beauty" && <PremiumBeautyProducts site={site} />}
+      {category.icon_key === "beauty" && Boolean(site.partner_brands?.some((brand) => brand.kind === "service")) && (
+        <PartnerBrands site={site} brands={site.partner_brands.filter((brand) => brand.kind === "service")} heading="Our premium brands." eyebrow="PREMIUM BRANDS" description="Brands and partners working with GH Alexa." />
+      )}
 
       {relatedCategories.length > 0 && (
         <section className="alexa-related-services page-container content-section">
@@ -591,7 +625,6 @@ export default function BrandSitePage({ site, category = null, serviceRoute = nu
       {site.slug === "alexa" && <AlexaPromotions site={site} categories={site.categories || []} />}
       {site.slug === "alexa" && <AlexaServiceOverview categories={site.categories} site={site} />}
       {site.slug !== "alexa" && <ServiceCatalog site={site} openSubcategory={openSubcategory} onOpenSubcategory={onOpenSubcategory} />}
-      {site.slug === "alexa" && !site.categories?.some((category) => category.icon_key === "beauty") && <PartnerBrands site={site} brands={site.partner_brands?.filter((brand) => brand.kind === "service")} heading="Our premium brands." eyebrow="PREMIUM BRANDS" description="Brands and partners working with GH Alexa." />}
       {site.slug === "alexa" && <ClientReviews reviews={site.customer_reviews} site={site} />}
       {site.slug === "alexa" && <PartnerBrands site={site} brands={site.partner_brands?.filter((brand) => brand.kind === "repair")} />}
       <HowItWorks site={site} />

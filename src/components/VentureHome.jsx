@@ -235,7 +235,7 @@ export default function VentureHome({ site, brandSites }) {
           </div>
         </section>
       </main>
-      <SiteFooter site={site} />
+      <SiteFooter site={site} brandSites={brandSites} />
       <FloatingContact site={site} />
     </div>
   );
