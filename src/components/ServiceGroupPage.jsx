@@ -108,7 +108,7 @@ export default function ServiceGroupPage({ site, groupRoute }) {
   }
 
   return (
-    <main className="alexa-group-page page-container">
+    <main className="alexa-group-page page-container" data-category={category.slug}>
       <nav className="service-detail-breadcrumbs" aria-label="Breadcrumb">
         <a href={categoryHref}><FiArrowLeft aria-hidden="true" /> {category.name}</a>
         {path.slice(0, -1).map((node, index) => <a href={groupDetailPath(site.slug, category.slug, path.slice(0, index + 1))} key={node.slug}>{node.name}</a>)}

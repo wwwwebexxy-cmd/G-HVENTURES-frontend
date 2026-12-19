@@ -61,7 +61,7 @@ export default function ServiceDetailPage({ site, serviceRoute }) {
   const featureBanner = category.banners?.find((banner) => banner.image_url) || null;
 
   return (
-    <main className="service-detail-page page-container">
+    <main className="service-detail-page page-container" data-category={category.slug}>
       <nav className="service-detail-breadcrumbs" aria-label="Breadcrumb">
         <a href={categoryHref}><FiArrowLeft aria-hidden="true" /> {category.name}</a>
         {path.map((node, index) => (

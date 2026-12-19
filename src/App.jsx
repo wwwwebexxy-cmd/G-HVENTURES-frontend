@@ -4,6 +4,7 @@ import BrandSitePage from "./components/BrandSitePage.jsx";
 import FloatingContact from "./components/FloatingContact.jsx";
 import SiteHeader from "./components/SiteHeader.jsx";
 import SiteFooter from "./components/SiteFooter.jsx";
+import AlexaServiceSidebar from "./components/AlexaServiceSidebar.jsx";
 import VentureHome from "./components/VentureHome.jsx";
 import BharatHome, { BharatPageHeader } from "./components/BharatHome.jsx";
 import BharatServicesPage from "./components/BharatServicesPage.jsx";
@@ -106,7 +107,7 @@ function PublicApp() {
   }, [categorySlug, routeHash, site]);
 
   useEffect(() => {
-    if (!site || slug !== "alexa" || categorySlug || !["#home", "#about", "#services", "#why-choose-us", "#contact"].includes(routeHash)) return undefined;
+    if (!site || slug !== "alexa" || categorySlug || (!["#home", "#about", "#services", "#why-choose-us", "#contact"].includes(routeHash) && !routeHash.startsWith("#alexa-service-cards-"))) return undefined;
     const frame = window.requestAnimationFrame(() => {
       document.getElementById(routeHash.slice(1))?.scrollIntoView({ block: "start" });
     });
@@ -163,16 +164,19 @@ function PublicApp() {
         site={site}
         brandSites={brandSites}
       />}
-      <BrandSitePage
-        site={site}
-        category={activeCategory}
-        serviceRoute={serviceRoute}
-        groupRoute={groupRoute}
-        aboutPage={aboutPage}
-        openSubcategory={openSubcategory}
-        onOpenSubcategory={toggleSubcategory}
-      />
-      <SiteFooter site={site} />
+      {slug === "alexa" && <AlexaServiceSidebar categories={site.categories || []} activeCategory={categorySlug} routeHash={routeHash} />}
+      <div className={slug === "alexa" ? "alexa-content-with-sidebar" : undefined}>
+        <BrandSitePage
+          site={site}
+          category={activeCategory}
+          serviceRoute={serviceRoute}
+          groupRoute={groupRoute}
+          aboutPage={aboutPage}
+          openSubcategory={openSubcategory}
+          onOpenSubcategory={toggleSubcategory}
+        />
+        <SiteFooter site={site} />
+      </div>
       <FloatingContact site={site} />
     </div>
   );

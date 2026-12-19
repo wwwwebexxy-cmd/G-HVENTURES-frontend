@@ -113,7 +113,7 @@ function AlexaBanner({ site }) {
             {visualTiles.map((tile) => {
               const Icon = tile.category ? getCategoryVisual(tile.category).icon : FiHome;
               return (
-                <a className="alexa-banner-mosaic-tile" href={tile.href} aria-label={tile.category ? `Explore ${tile.category.name}` : `Explore ${headline}`} key={tile.key}>
+                <a className="alexa-banner-mosaic-tile" data-category={tile.category?.slug} href={tile.href} aria-label={tile.category ? `Explore ${tile.category.name}` : `Explore ${headline}`} key={tile.key}>
                   {tile.image_url
                     ? <img src={tile.image_url} alt={tile.image_alt} />
                     : <span className="alexa-banner-mosaic-fallback"><Icon aria-hidden="true" /><span>{tile.category?.name || site.name}</span></span>}
@@ -171,7 +171,7 @@ function CategoryBannerCarousel({ banners, categoryName = "Service", categorySlu
 
   if (!slides.length) return null;
   return (
-    <section className={`alexa-category-banners${variant === "home" ? " alexa-category-banners-home" : " page-container"}`} aria-roledescription="carousel" aria-label={`${categoryName} banners`}>
+    <section className={`alexa-category-banners${variant === "home" ? " alexa-category-banners-home" : " page-container"}`} data-category={categorySlug} aria-roledescription="carousel" aria-label={`${categoryName} banners`}>
       <div className="alexa-category-banner-photo">
         {slide.image_url && <img src={slide.image_url} alt={slide.image_alt || slide.title} />}
       </div>
@@ -197,6 +197,7 @@ function AlexaPromotions({ site, categories }) {
     ? site.promo_banners.map((banner) => ({ ...banner, href: safeBannerHref(banner.button_url, banner.category_slug ? `/alexa/${banner.category_slug}` : "#services") }))
     : categories.slice(0, 3).map((category) => ({
         id: `category-${category.slug}`,
+        category_slug: category.slug,
         title: category.banners?.[0]?.title || category.hero_title || category.name,
         body: category.banners?.[0]?.body || category.description,
         image_url: category.banners?.[0]?.image_url || getCategoryImage(category),
@@ -211,7 +212,7 @@ function AlexaPromotions({ site, categories }) {
       <div className="alexa-promotions-heading"><p className="eyebrow">EXPLORE GH ALEXA</p><span>Services that fit your day</span></div>
       <div className="alexa-promotions-track">
         {promotions.map((promotion) => (
-          <a className="alexa-promotion-card" href={promotion.href} key={promotion.id}>
+          <a className="alexa-promotion-card" data-category={promotion.category_slug} href={promotion.href} key={promotion.id}>
             {promotion.image_url && <img src={promotion.image_url} alt={promotion.image_alt || ""} loading="lazy" />}
             <span className="alexa-promotion-shade" aria-hidden="true" />
             <span className="alexa-promotion-copy"><strong>{promotion.title}</strong>{promotion.body && <small>{promotion.body}</small>}<em>{promotion.button_label || "Explore services"} <FiArrowUpRight aria-hidden="true" /></em></span>
@@ -242,9 +243,9 @@ function AlexaServiceOverview({ categories, site }) {
             button_url: `/${site.slug}/${category.slug}`,
           }];
           return (
-            <section className="alexa-home-category" id={`alexa-category-${category.slug}`} key={category.slug}>
+            <section className="alexa-home-category" data-category={category.slug} id={`alexa-category-${category.slug}`} key={category.slug}>
               <div className="page-container"><CategoryBannerCarousel banners={categoryBanners} categoryName={category.name} categorySlug={category.slug} variant="home" /></div>
-              <div className="page-container alexa-home-category-content">
+              <div className="page-container alexa-home-category-content" id={`alexa-service-cards-${category.slug}`}>
                 <header className="alexa-home-category-heading">
                   <div><p className="eyebrow">GH ALEXA · SERVICES</p><h2>{category.name}</h2>{category.description && <p>{category.description}</p>}</div>
                   <a className="service-card-detail" href={`/${site.slug}/${category.slug}`}>View all services <FiArrowUpRight aria-hidden="true" /></a>
@@ -404,7 +405,7 @@ function AlexaCategoryPage({ site, category }) {
   const relatedCategories = site.categories?.filter((item) => item.slug !== category.slug) || [];
 
   return (
-    <div className="alexa-category-page">
+    <div className="alexa-category-page" data-category={category.slug}>
       <section className="alexa-category-hero page-container">
         <div className="alexa-category-hero-copy">
           <a className="alexa-back-link" href={`/${site.slug}`}><FiArrowLeft aria-hidden="true" /> All Alexa services</a>
