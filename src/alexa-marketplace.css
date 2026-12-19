@@ -843,3 +843,51 @@
   .brand-alexa .alexa-category-hero-groups > a { padding: 7px 8px 11px; }
   .brand-alexa .alexa-category-hero-groups strong { font-size: 12px; }
 }
+
+/* Let the service photos reach the top and side edges of each hero card. */
+.brand-alexa .alexa-banner-category-card {
+  min-height: 0;
+  justify-content: flex-start;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.brand-alexa .alexa-banner-category-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0;
+}
+
+.brand-alexa .alexa-banner-category-card span {
+  padding: 10px 6px 12px;
+}
+
+.brand-alexa .alexa-category-hero-groups > a,
+.brand-alexa .alexa-category-hero-groups > a:nth-child(n) {
+  grid-template-rows: auto 1fr;
+  align-content: start;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.brand-alexa .alexa-category-hero-groups > a > span {
+  display: block;
+  min-height: 0;
+}
+
+.brand-alexa .alexa-category-hero-groups img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.brand-alexa .alexa-category-hero-groups strong {
+  padding: 12px 8px;
+}
+
+.brand-alexa .alexa-category-hero-groups > a > span > svg {
+  margin: 20px auto;
+}
