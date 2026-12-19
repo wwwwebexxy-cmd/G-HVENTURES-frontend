@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { FiArrowUpRight, FiChevronDown, FiGrid, FiHome, FiInfo, FiMenu, FiX } from "react-icons/fi";
+import { FiArrowUpRight, FiChevronDown, FiGrid, FiHome, FiInfo, FiMenu, FiMessageCircle, FiShield, FiX } from "react-icons/fi";
 import { subcategoryAnchor, subcategoryKey } from "../catalogTree.js";
 import { getCategoryImage, getCategoryVisual } from "./serviceVisuals.js";
+import AlexaNavSearch from "./AlexaNavSearch.jsx";
 
 export function BrandSelector({ activeBrand, brandSites = {} }) {
   const brands = [brandSites.alexa, brandSites.bharat].filter(Boolean);
@@ -47,7 +48,7 @@ function ServiceGroupLinks({ activeBrand, category, nodes = [], path = [], onSel
   });
 }
 
-export default function SiteHeader({ activeBrand = null, activeCategorySlug = null, aboutPage = false, categories = [], onSubcategorySelect, site, brandSites }) {
+export default function SiteHeader({ activeBrand = null, activeCategorySlug = null, aboutPage = false, routeHash = "", categories = [], onSubcategorySelect, site, brandSites }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [expandedCategory, setExpandedCategory] = useState(null);
   const homeHref = activeBrand ? `/${activeBrand}` : "/";
@@ -78,7 +79,7 @@ export default function SiteHeader({ activeBrand = null, activeCategorySlug = nu
           </span>
         </a>
         <BrandSelector activeBrand={activeBrand} brandSites={brandSites} />
-        {activeBrand && categories.length > 0 && (
+        {activeBrand && (activeBrand === "alexa" || categories.length > 0) && (
           <button
             className="category-nav-toggle"
             type="button"
@@ -87,18 +88,20 @@ export default function SiteHeader({ activeBrand = null, activeCategorySlug = nu
             onClick={() => setMobileMenuOpen((open) => !open)}
           >
             {mobileMenuOpen ? <FiX aria-hidden="true" /> : <FiMenu aria-hidden="true" />}
-            <span>{mobileMenuOpen ? "Close" : "Services"}</span>
+            <span>{mobileMenuOpen ? "Close" : "Menu"}</span>
           </button>
         )}
       </div>
-      {activeBrand && categories.length > 0 && (
+      {activeBrand && (activeBrand === "alexa" || categories.length > 0) && (
         activeBrand === "alexa" ? (
           <div className={`category-nav-wrap alexa-primary-nav-wrap${mobileMenuOpen ? " is-open" : ""}`}>
-            <nav id="service-category-nav" className="category-nav alexa-primary-nav page-container" aria-label="Alexa pages">
-              <a className={`alexa-primary-link${!activeCategorySlug ? " is-active" : ""}`} href="/alexa" aria-current={!activeCategorySlug ? "page" : undefined} onClick={() => setMobileMenuOpen(false)}><FiHome aria-hidden="true" />Home</a>
-              <a className={`alexa-primary-link${aboutPage ? " is-active" : ""}`} href="/alexa/about" aria-current={aboutPage ? "page" : undefined} onClick={() => setMobileMenuOpen(false)}><FiInfo aria-hidden="true" />About</a>
+            <div className="alexa-nav-content page-container">
+            <nav id="service-category-nav" className="category-nav alexa-primary-nav" aria-label="Alexa pages">
+              <a className={`alexa-primary-link${!activeCategorySlug && (!routeHash || routeHash === "#home") ? " is-active" : ""}`} href="/alexa#home" onClick={() => setMobileMenuOpen(false)}><FiHome aria-hidden="true" />Home</a>
+              <a className={`alexa-primary-link${aboutPage || (!activeCategorySlug && routeHash === "#about") ? " is-active" : ""}`} href="/alexa#about" onClick={() => setMobileMenuOpen(false)}><FiInfo aria-hidden="true" />About</a>
               <div className={`alexa-services-menu${expandedCategory === "services" ? " is-open" : ""}`}>
-                <button className={`alexa-primary-link alexa-services-trigger${activeCategorySlug && !aboutPage ? " is-active" : ""}`} type="button" aria-expanded={expandedCategory === "services"} aria-controls="alexa-services-panel" onClick={() => setExpandedCategory((current) => current === "services" ? null : "services")}><FiGrid aria-hidden="true" />Services<FiChevronDown className="alexa-services-chevron" aria-hidden="true" /></button>
+                <a className={`alexa-primary-link alexa-services-trigger${(activeCategorySlug && !aboutPage) || (!activeCategorySlug && routeHash === "#services") ? " is-active" : ""}`} href="/alexa#services" onClick={() => { setMobileMenuOpen(false); setExpandedCategory(null); }}><FiGrid aria-hidden="true" />Services</a>
+                <button className="alexa-services-toggle" type="button" aria-label="Browse service categories" aria-expanded={expandedCategory === "services"} aria-controls="alexa-services-panel" onClick={() => setExpandedCategory((current) => current === "services" ? null : "services")}><FiChevronDown className="alexa-services-chevron" aria-hidden="true" /></button>
                 <div className="alexa-services-panel" id="alexa-services-panel" hidden={expandedCategory !== "services"}>
                   {categories.map((category) => {
                     const Icon = getCategoryVisual(category).icon;
@@ -106,7 +109,11 @@ export default function SiteHeader({ activeBrand = null, activeCategorySlug = nu
                   })}
                 </div>
               </div>
+              <a className={`alexa-primary-link${!activeCategorySlug && routeHash === "#why-choose-us" ? " is-active" : ""}`} href="/alexa#why-choose-us" onClick={() => setMobileMenuOpen(false)}><FiShield aria-hidden="true" />Why Choose Us</a>
+              <a className={`alexa-primary-link${!activeCategorySlug && routeHash === "#contact" ? " is-active" : ""}`} href="/alexa#contact" onClick={() => setMobileMenuOpen(false)}><FiMessageCircle aria-hidden="true" />Contact</a>
             </nav>
+            <AlexaNavSearch categories={categories} />
+            </div>
           </div>
         ) : (
         <div className={`category-nav-wrap${mobileMenuOpen ? " is-open" : ""}`}>

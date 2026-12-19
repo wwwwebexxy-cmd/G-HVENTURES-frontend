@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FiArrowLeft, FiArrowUpRight, FiCheck, FiMessageCircle } from "react-icons/fi";
 import { groupDetailPath, serviceDetailPath } from "../catalogTree.js";
 import { serviceWhatsAppUrl, whatsappUrl } from "../whatsapp.js";
@@ -57,7 +57,7 @@ function GroupServiceCard({ site, category, group, entry }) {
   const enquiryUrl = serviceWhatsAppUrl(site, service, path);
   const details = textLines(service.detail_points);
   return (
-    <article className="alexa-group-service-card">
+    <article className="alexa-group-service-card" id={`service-${service.slug}`}>
       <div className="alexa-group-service-copy">
         <p className="eyebrow">{path.at(-1)?.name || group.name}</p>
         <h3>{service.title}</h3>
@@ -79,7 +79,11 @@ function GroupServiceCard({ site, category, group, entry }) {
 export default function ServiceGroupPage({ site, groupRoute }) {
   const { category, path, group } = groupRoute;
   const tabs = serviceTabs(group, path);
-  const [activeKey, setActiveKey] = useState(() => new URLSearchParams(window.location.search).get("type") || tabs[0]?.key);
+  const [activeKey, setActiveKey] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    const selectedService = params.get("service");
+    return (selectedService && tabs.find((tab) => tab.entries.some((entry) => entry.service.slug === selectedService))?.key) || params.get("type") || tabs[0]?.key;
+  });
   const activeTab = tabs.find((tab) => tab.key === activeKey) || tabs[0];
   const Icon = getSubcategoryIcon(group.name);
   const categoryHref = `/${site.slug}/${category.slug}`;
@@ -87,6 +91,16 @@ export default function ServiceGroupPage({ site, groupRoute }) {
   const groupEnquiry = whatsappUrl(site, `Hello, I would like to enquire about ${group.name} services in Hubballi–Dharwad.`);
   const whySection = site.sections?.find((item) => item.section_key === "why-choose-us");
   const processSection = site.sections?.find((item) => item.section_key === "service-process");
+
+  useEffect(() => {
+    const hash = window.location.hash.slice(1);
+    if (!hash.startsWith("service-") && hash !== "group-service-list") return undefined;
+    const service = new URLSearchParams(window.location.search).get("service");
+    const target = hash === "group-service-list" ? hash : service && `service-${service}`;
+    if (!target) return undefined;
+    const frame = window.requestAnimationFrame(() => document.getElementById(target)?.scrollIntoView({ block: "start" }));
+    return () => window.cancelAnimationFrame(frame);
+  }, [activeTab?.key]);
 
   function selectTab(key) {
     setActiveKey(key);

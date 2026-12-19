@@ -59,7 +59,8 @@ No test suite is added in this initial setup. The frontend build command checks 
 - Always use G&H Ventures' own MySQL settings, content, logos, and environment values.
 - Keep real credentials in the ignored backend `.env`; the committed `.env.example` contains placeholders only.
 - Ask before creating cloud resources, pushing, or deploying. The final domain and deployment environment are still undecided.
-- Do not add public login, JWT, refresh/blacklist tokens, search, cart, app-download banner, client reviews, or city-list sections.
+- Alexa includes service search, a Why Choose Us section, and a WhatsApp enquiry form.
+- Do not add public login, JWT, refresh/blacklist tokens, cart, app-download banner, or city-list sections.
 
 ## Success criteria
 

@@ -9,6 +9,7 @@ import BharatHome, { BharatPageHeader } from "./components/BharatHome.jsx";
 import BharatServicesPage from "./components/BharatServicesPage.jsx";
 import AdminDashboard from "./components/AdminDashboard.jsx";
 import { findGroupRoute, findServiceRoute, findSubcategoryPath, subcategoryKey } from "./catalogTree.js";
+import { VENTURES_LOGO } from "./brandLogos.js";
 
 function getRouteState() {
   const segments = window.location.pathname.split("/").filter(Boolean);
@@ -49,7 +50,7 @@ function PublicApp() {
       .then((contentList) => {
         const publishedSites = contentList.map((item) =>
           ["alexa", "bharat", "gh-ventures"].includes(item.slug)
-            ? { ...item, logo_url: `/brands/${item.slug}.png` }
+            ? { ...item, logo_url: item.slug === "gh-ventures" ? VENTURES_LOGO : `/brands/${item.slug}.png` }
             : item
         );
         const content = publishedSites.find((item) => item.slug === siteSlug);
@@ -104,10 +105,18 @@ function PublicApp() {
     setOpenSubcategory(defaultRoot ? new Set([subcategoryKey(selectedCategory.slug, [defaultRoot])]) : new Set());
   }, [categorySlug, routeHash, site]);
 
+  useEffect(() => {
+    if (!site || slug !== "alexa" || categorySlug || !["#home", "#about", "#services", "#why-choose-us", "#contact"].includes(routeHash)) return undefined;
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById(routeHash.slice(1))?.scrollIntoView({ block: "start" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [site, slug, categorySlug, routeHash]);
+
   if (hasLoadError) {
     return (
       <main className="service-outage" role="alert">
-        <a className="outage-logo" href="/">G&amp;H VENTURES</a>
+        <a className="outage-logo" href="/"><img src={VENTURES_LOGO} alt="G&H Ventures" /></a>
         <p>Our service information is temporarily unavailable.</p>
         <a className="button button-primary" href="/">Return to G&amp;H VENTURES</a>
       </main>
@@ -142,6 +151,7 @@ function PublicApp() {
         activeBrand={slug}
         activeCategorySlug={categorySlug}
         aboutPage={aboutPage}
+        routeHash={routeHash}
         categories={site.categories}
         onSubcategorySelect={(selection) => setOpenSubcategory((previous) => {
           const next = new Set(previous);

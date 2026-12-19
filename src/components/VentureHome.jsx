@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
-import { FiArrowRight, FiArrowUpRight, FiHome, FiMapPin, FiMonitor } from "react-icons/fi";
+import { FiArrowRight, FiArrowUpRight, FiHome, FiMail, FiMapPin, FiMessageCircle, FiMonitor, FiPhone } from "react-icons/fi";
 import FloatingContact from "./FloatingContact.jsx";
 import SiteFooter from "./SiteFooter.jsx";
 import SiteHeader from "./SiteHeader.jsx";
 import { getCategoryVisual } from "./serviceVisuals.js";
+import OfficeMap from "./OfficeMap.jsx";
+import { whatsappUrl } from "../whatsapp.js";
 
 const brandCards = [
   { slug: "alexa", theme: "alexa-card" },
@@ -150,6 +152,7 @@ export default function VentureHome({ site, brandSites }) {
     "cancellation-refund",
     "warranty-policy",
   ].includes(section.section_key));
+  const enquiryUrl = whatsappUrl(site, "Hello, I would like to enquire about G&H VENTURES.");
 
   return (
     <div className="app-shell venture-home">
@@ -216,6 +219,21 @@ export default function VentureHome({ site, brandSites }) {
             </div>
           </section>
         )}
+        <section className="venture-contact-section" id="contact" aria-labelledby="venture-contact-title">
+          <div className="page-container">
+            <p className="eyebrow">CONTACT US</p>
+            <h2 id="venture-contact-title">Get in touch with G&amp;H VENTURES.</h2>
+            <div className="venture-contact-layout">
+              <OfficeMap brandName="G&H VENTURES" />
+              <div className="venture-contact-details">
+                {site.office_address && <p><FiMapPin aria-hidden="true" />{site.office_address}</p>}
+                {site.phone && <a href={`tel:${site.phone.replace(/[^\d+]/g, "")}`}><FiPhone aria-hidden="true" />{site.phone}</a>}
+                {site.email && <a href={`mailto:${site.email}`}><FiMail aria-hidden="true" />{site.email}</a>}
+                {enquiryUrl && <a className="button button-primary" href={enquiryUrl} target="_blank" rel="noreferrer"><FiMessageCircle aria-hidden="true" /> Enquire on WhatsApp</a>}
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
       <SiteFooter site={site} />
       <FloatingContact site={site} />

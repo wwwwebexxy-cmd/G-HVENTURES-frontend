@@ -4,7 +4,8 @@ import {
   FiEye, FiImage, FiLayers, FiLogOut, FiPlus, FiSave, FiSettings, FiShield,
   FiTrash2, FiUploadCloud, FiX,
 } from "react-icons/fi";
-import { adminRequest, fetchSites, refreshAdminCsrf } from "../api.js";
+import { adminRequest, refreshAdminCsrf } from "../api.js";
+import { VENTURES_LOGO } from "../brandLogos.js";
 import "../dashboard.css";
 
 const DASHBOARD_PATH = "/gh-ventures/dashboard/";
@@ -220,15 +221,6 @@ function DashboardLogin({ onAuthenticated }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
-  const [ventureLogo, setVentureLogo] = useState(null);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetchSites(controller.signal)
-      .then((sites) => setVentureLogo(sites.find((site) => site.slug === "gh-ventures")?.logo_url || null))
-      .catch(() => {});
-    return () => controller.abort();
-  }, []);
 
   async function submit(event) {
     event.preventDefault();
@@ -254,7 +246,7 @@ function DashboardLogin({ onAuthenticated }) {
     <main className="dashboard-login-page">
       <div className="dashboard-login-card">
         <a className="dashboard-login-brand" href="/" aria-label="G&H Ventures home">
-          {ventureLogo ? <DashboardImage src={ventureLogo} alt="G&H Ventures" className="dashboard-login-logo" loading="eager" /> : <strong>G&amp;H VENTURES</strong>}
+          <DashboardImage src={VENTURES_LOGO} alt="G&H Ventures" className="dashboard-login-logo" loading="eager" />
         </a>
         <span className="dashboard-login-icon"><FiShield /></span>
         <p className="dashboard-eyebrow">PRIVATE ADMIN ACCESS</p>
@@ -282,7 +274,7 @@ function RecordViewer({ resource, item, data, onClose }) {
         </header>
         <div className="dashboard-viewer-content">
           {resource.fields.filter(([, , type]) => type === "image").map(([name, label, , , previewKey]) => {
-            const imageUrl = item[previewKey || "image_url"] || (name === "logo" ? item.logo_url : name === "hero_image" ? item.hero_image_url : null);
+            const imageUrl = resource.key === "sites" && item.slug === "gh-ventures" && name === "logo" ? VENTURES_LOGO : item[previewKey || "image_url"] || (name === "logo" ? item.logo_url : name === "hero_image" ? item.hero_image_url : null);
             const imageAlt = item[`${name}_alt`] || item.logo_alt || item.title || item.name || label;
             return (
               <figure className="dashboard-view-image" key={name}>
@@ -571,7 +563,7 @@ export default function AdminDashboard() {
       <aside className="dashboard-sidebar">
         <a className="dashboard-side-brand" href="/" aria-label="G&H Ventures home">
           <DashboardImage
-            src={data.sites?.find((site) => site.slug === "gh-ventures")?.logo_url}
+            src={VENTURES_LOGO}
             alt="G&H Ventures"
             className="dashboard-side-logo"
             placeholderClassName="dashboard-side-logo-placeholder"
@@ -597,7 +589,7 @@ export default function AdminDashboard() {
                 {loadingData ? <div className="dashboard-empty"><span />Loading records…</div> : visibleItems.length ? (
                   <div className="dashboard-table-scroll"><table><thead><tr>{resource.preview && <th>Image</th>}{resource.columns.map((column) => <th key={column}>{column.replaceAll("_", " ")}</th>)}<th className="dashboard-actions-heading">Actions</th></tr></thead><tbody>
                     {visibleItems.map((item) => {
-                      const imageUrl = item[resource.preview] || (resource.key === "sites" ? item.hero_image_url : null);
+                      const imageUrl = resource.key === "sites" && item.slug === "gh-ventures" ? VENTURES_LOGO : item[resource.preview] || (resource.key === "sites" ? item.hero_image_url : null);
                       const imageAlt = item.image_alt || item.logo_alt || item.title || item.name || "Uploaded image";
                       return (
                         <tr key={item.id}>

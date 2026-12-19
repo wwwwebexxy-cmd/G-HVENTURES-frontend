@@ -400,6 +400,7 @@ img { display: block; max-width: 100%; }
 .site-footer::before { display: block; height: 4px; background: var(--venture-gradient); content: ""; }
 .footer-main { display: grid; grid-template-columns: 1.1fr 1fr .7fr; gap: 50px; padding-block: 54px 42px; }
 .footer-brand { display: inline-block; margin-bottom: 13px; color: #fff; font-family: Manrope, sans-serif; font-size: 13px; font-weight: 800; letter-spacing: .1em; }
+.footer-brand img { width: 76px; height: 76px; object-fit: contain; border-radius: 12px; }
 .footer-about > p { max-width: 280px; margin: 0 0 14px; color: #aebed0; font-size: 11px; line-height: 1.7; }
 .footer-brand-link, .footer-contact > a, .footer-links > a { display: block; width: fit-content; margin-top: 9px; color: #e4ebf2; font-size: 10px; }
 .footer-brand-link span, .map-link span { color: #ffad66; }
@@ -418,6 +419,7 @@ img { display: block; max-width: 100%; }
 .service-outage { display: grid; min-height: 100vh; align-content: center; justify-items: center; gap: 18px; padding: 24px; background: #f8fafb; text-align: center; }
 .service-outage p { color: #627287; font-size: 14px; }
 .outage-logo { color: var(--venture-blue); font-family: Manrope, sans-serif; font-size: 19px; font-weight: 800; }
+.outage-logo img { width: 80px; height: 80px; object-fit: contain; }
 
 /* G&H Ventures home: every interface accent comes from the parent logo. */
 .venture-home { color: var(--venture-deep-blue); background: linear-gradient(180deg, #fff 0%, #f1f9ff 25%, #fff 47%, #faf3ff 72%, #fff7f0 100%); }

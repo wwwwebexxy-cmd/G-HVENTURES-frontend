@@ -19,6 +19,7 @@ import ServiceGroupPage from "./ServiceGroupPage.jsx";
 import { getCategoryImage, getCategoryVisual, getSubcategoryIcon } from "./serviceVisuals.js";
 import { groupDetailPath } from "../catalogTree.js";
 import { whatsappUrl } from "../whatsapp.js";
+import { AlexaContact, AlexaWhyChooseUs } from "./AlexaHomeSections.jsx";
 
 function WhatsAppLink({ site, className = "button button-primary", children, message }) {
   const href = whatsappUrl(site, message || `Hello, I would like to know more about ${site.name}.`);
@@ -222,12 +223,10 @@ function AlexaPromotions({ site, categories }) {
 }
 
 function AlexaServiceOverview({ categories, site }) {
-  if (!categories?.length) return null;
-
   return (
     <section className="alexa-service-overview" id="services" aria-label="Alexa service areas">
       <div className="alexa-home-category-sections">
-        {categories.map((category) => {
+        {(categories || []).map((category) => {
           const image = getCategoryImage(category);
           const visual = getCategoryVisual(category);
           const Icon = visual.icon;
@@ -345,7 +344,10 @@ function HowItWorks({ site }) {
 }
 
 function AboutBlock({ site }) {
-  const about = site.sections?.find((section) => section.section_key === "about");
+  const about = site.sections?.find((section) => section.section_key === "about") || (site.slug === "alexa" ? {
+    title: "About GH Alexa",
+    body: site.hero_copy || "Explore home services and enquire directly with the GH Alexa team.",
+  } : null);
   if (!about) return null;
 
   return (
@@ -559,7 +561,7 @@ export default function BrandSitePage({ site, category = null, serviceRoute = nu
   return (
     <main className="brand-site-page">
       {site.slug === "alexa" ? (
-        <section className="alexa-home-hero page-container">
+        <section className="alexa-home-hero page-container" id="home">
           <AlexaBanner site={site} />
         </section>
       ) : (
@@ -593,7 +595,9 @@ export default function BrandSitePage({ site, category = null, serviceRoute = nu
       {site.slug === "alexa" && <PartnerBrands site={site} brands={site.partner_brands?.filter((brand) => brand.kind === "repair")} />}
       <HowItWorks site={site} />
       <AboutBlock site={site} />
+      {site.slug === "alexa" && <AlexaWhyChooseUs site={site} />}
       <FranchiseBlock site={site} />
+      {site.slug === "alexa" && <AlexaContact site={site} />}
     </main>
   );
 }
